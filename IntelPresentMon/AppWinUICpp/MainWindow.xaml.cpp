@@ -299,8 +299,10 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
 void MainWindow::Initialize(pmon::ui::services::StartupOptions const& options)
 {
     pmon::ui::diagnostics::Initialize(options.LogDirectory);
+    pmon::ui::localization::SetLanguage(
+        pmon::ui::localization::LoadLanguagePreference(std::filesystem::u8path(options.DataDirectory)));
     InitializeComponent();
-    Title(Local("Fluent PresentMon"));
+    ApplyLanguageResources();
     session_ = std::make_shared<pmon::ui::services::AppSession>(options, DispatcherQueue());
 
     auto nativeWindow = this->m_inner.as<::IWindowNative>();
@@ -503,7 +505,15 @@ void MainWindow::RenderView()
                 [weak = get_weak()]() -> IAsyncAction { if (auto self = weak.get()) co_await self->ChooseHotkeyAsync(); },
                 [session = session_]() -> IAsyncAction { co_await session->ResetPreferencesAsync(); },
                 [session = session_](std::string const& kind) -> IAsyncAction { session->ExploreFolder(kind); co_return; },
-                ToAppInfo(session_->AppInfo()), session_->Options().EnableDevOptions);
+                ToAppInfo(session_->AppInfo()), session_->Options().EnableDevOptions,
+                [weak = get_weak()](std::string const& tag) {
+                    // Rebuilding the page destroys the selector raising this event, so defer it.
+                    if (auto self = weak.get()) {
+                        self->DispatcherQueue().TryEnqueue([weak, tag] {
+                            if (auto queued = weak.get()) queued->ChangeLanguage(tag);
+                        });
+                    }
+                });
             SetContent(settingsView_->Element());
         }
     }
@@ -906,6 +916,52 @@ void MainWindow::Navigation_DisplayModeChanged(NavigationView const& sender, Nav
     if (auto appearance = AppearancePanel()) {
         appearance.Visibility(sender.IsPaneOpen() ? Visibility::Visible : Visibility::Collapsed);
     }
+}
+
+void MainWindow::ApplyLanguageResources()
+{
+    // XAML x:Uid strings are resolved by WinUI using the Windows display language, so
+    // re-apply them through the localization layer to honor the user's language choice.
+    Title(Local("Fluent PresentMon"));
+    AppTitleText().Text(Local("AppTitle.Text"));
+    NavSettingsHeader().Content(box_value(Local("NavSettings.Content")));
+    for (auto const& item : Navigation().MenuItems()) {
+        if (auto navigationItem = item.try_as<NavigationViewItem>()) {
+            auto const id = AutomationProperties::GetAutomationId(navigationItem);
+            if (!id.empty()) navigationItem.Content(box_value(Local(ToString(id) + ".Content")));
+        }
+    }
+    AppearanceLabel().Text(Local("AppearanceLabel.Text"));
+    AppearanceSystem().Content(box_value(Local("AppearanceSystem.Content")));
+    AppearanceLight().Content(box_value(Local("AppearanceLight.Content")));
+    AppearanceDark().Content(box_value(Local("AppearanceDark.Content")));
+    AutomationProperties::SetName(AppearanceSelector(), Local("AppearanceSelector.AutomationProperties.Name"));
+    AutomationProperties::SetName(Loading(), Local("Loading.AutomationProperties.Name"));
+
+    // Each language specifies its UI font (for example Noto Sans JP for Japanese).
+    auto const font = [](char const* key) { return FontFamily{ Local(key) }; };
+    AppTitleText().FontFamily(font("AppTitle.FontFamily"));
+    Navigation().FontFamily(font("Navigation.FontFamily"));
+    PageContent().FontFamily(font("PageContent.FontFamily"));
+    ProcessStatus().FontFamily(font("ProcessStatus.FontFamily"));
+    CaptureStatus().FontFamily(font("CaptureStatus.FontFamily"));
+    OverlayStatus().FontFamily(font("OverlayStatus.FontFamily"));
+    RateStatus().FontFamily(font("RateStatus.FontFamily"));
+}
+
+void MainWindow::ChangeLanguage(std::string const& tag)
+{
+    if (tag == pmon::ui::localization::Language()) return;
+    pmon::ui::localization::SetLanguage(tag);
+    try {
+        pmon::ui::localization::SaveLanguagePreference(std::filesystem::u8path(session_->Options().DataDirectory), tag);
+    }
+    catch (std::exception const& error) {
+        ShowNotification(ToString(Local("Unable to save the display language")) + ": " + error.what());
+    }
+    pmon::ui::diagnostics::Record("language.change", {{"language", tag}});
+    ApplyLanguageResources();
+    RenderView();
 }
 
 void MainWindow::UpdateAppearanceVisibility()

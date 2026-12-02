@@ -27,11 +27,12 @@ namespace pmon::ui::views
         using AsyncCallback = std::function<winrt::Windows::Foundation::IAsyncAction()>;
         using ExploreFolderCallback = std::function<winrt::Windows::Foundation::IAsyncAction(const std::string&)>;
         using AppInfo = std::vector<std::pair<std::string, std::string>>;
+        using LanguageCallback = std::function<void(const std::string&)>;
 
         SettingsView(const std::string& section, core::Preferences& preferences,
             const core::IntrospectionData& introspection, std::function<void()> changed,
             AsyncCallback editHotkeys, AsyncCallback resetPreferences, ExploreFolderCallback exploreFolder,
-            AppInfo appInfo, bool enableDevOptions);
+            AppInfo appInfo, bool enableDevOptions, LanguageCallback languageChanged = {});
         ~SettingsView() { Deactivate(); }
         void Deactivate() noexcept { events_.Invalidate(); }
 
@@ -68,6 +69,7 @@ namespace pmon::ui::views
         AsyncCallback editHotkeys_;
         AsyncCallback resetPreferences_;
         ExploreFolderCallback exploreFolder_;
+        LanguageCallback languageChanged_;
         winrt::Microsoft::UI::Xaml::Controls::StackPanel layout_;
     };
 }

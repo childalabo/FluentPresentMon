@@ -342,4 +342,8 @@
   <data name="Oldest_Point" xml:space="preserve"><value>Oldest Point</value></data>
   <data name="Count" xml:space="preserve"><value>Count</value></data>
   <data name="Non_zero_Average" xml:space="preserve"><value>Non-zero Average</value></data>
+  <data name="Display_language" xml:space="preserve"><value>Display language</value></data>
+  <data name="Language_used_for_the_PresentMon_interface__System_default_follows_the_Windows_display_language_" xml:space="preserve"><value>Language used for the PresentMon interface. System default follows the Windows display language.</value></data>
+  <data name="System_default" xml:space="preserve"><value>System default</value></data>
+  <data name="Unable_to_save_the_display_language" xml:space="preserve"><value>Unable to save the display language</value></data>
 </root>

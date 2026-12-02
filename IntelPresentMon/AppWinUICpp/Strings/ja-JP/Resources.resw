@@ -342,4 +342,8 @@
   <data name="Oldest_Point" xml:space="preserve"><value>最古値</value></data>
   <data name="Count" xml:space="preserve"><value>カウント</value></data>
   <data name="Non_zero_Average" xml:space="preserve"><value>非ゼロ平均</value></data>
+  <data name="Display_language" xml:space="preserve"><value>表示言語</value></data>
+  <data name="Language_used_for_the_PresentMon_interface__System_default_follows_the_Windows_display_language_" xml:space="preserve"><value>PresentMon の画面に使用する言語です。「システムの既定」は Windows の表示言語に従います。</value></data>
+  <data name="System_default" xml:space="preserve"><value>システムの既定</value></data>
+  <data name="Unable_to_save_the_display_language" xml:space="preserve"><value>表示言語を保存できませんでした</value></data>
 </root>

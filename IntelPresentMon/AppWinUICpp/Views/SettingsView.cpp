@@ -82,13 +82,14 @@ namespace pmon::ui::views
     SettingsView::SettingsView(const std::string& section, core::Preferences& preferences,
         const core::IntrospectionData& introspection, std::function<void()> changed,
         AsyncCallback editHotkeys, AsyncCallback resetPreferences, ExploreFolderCallback exploreFolder,
-        AppInfo appInfo, bool enableDevOptions) :
+        AppInfo appInfo, bool enableDevOptions, LanguageCallback languageChanged) :
         preferences_(preferences),
         introspection_(introspection),
         changed_(std::move(changed)),
         editHotkeys_(std::move(editHotkeys)),
         resetPreferences_(std::move(resetPreferences)),
         exploreFolder_(std::move(exploreFolder)),
+        languageChanged_(std::move(languageChanged)),
         layout_(StackPanel{})
     {
         layout_.Spacing(12.0);
@@ -312,6 +313,27 @@ namespace pmon::ui::views
 
     void SettingsView::BuildOther()
     {
+        if (languageChanged_)
+        {
+            // Language names are shown in their own language so they stay recognizable after switching.
+            static const std::vector<std::pair<std::string, std::string>> languages{
+                { "", "System default" }, { "ja-JP", "日本語" }, { "en-US", "English" } };
+            std::vector<std::string> labels;
+            int selected = 0;
+            auto const current = pmon::ui::localization::Language();
+            for (size_t index = 0; index < languages.size(); ++index)
+            {
+                labels.push_back(languages[index].second);
+                if (languages[index].first == current) selected = (int)index;
+            }
+            layout_.Children().Append(FormControls::Row("Display language",
+                "Language used for the PresentMon interface. System default follows the Windows display language.",
+                FormControls::Choice("DisplayLanguage", "Display language", labels, selected,
+                    events_.Guard([callback = languageChanged_](int index)
+                    {
+                        if (index >= 0 && index < (int)languages.size()) callback(languages[(size_t)index].first);
+                    }))));
+        }
         layout_.Children().Append(FormControls::Row("Keyboard shortcuts", "Customize shortcuts for capture, overlay visibility, and preset selection.",
             FormControls::AsyncButton("EditHotkeys", "Edit hotkeys", editHotkeys_)));
         layout_.Children().Append(FormControls::Row("Target blocklist", "Open the blocklist file used to filter common applications from the target selector. Enable or disable filtering in Capture settings.",

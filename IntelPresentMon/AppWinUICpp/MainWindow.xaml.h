@@ -70,6 +70,8 @@ private:
     void UpdateState();
     void ShowNotification(std::string const& message);
     void UpdateAppearanceVisibility();
+    void ApplyLanguageResources();
+    void ChangeLanguage(std::string const& tag);
     void FilterProcesses(winrt::Microsoft::UI::Xaml::Controls::AutoSuggestBox const& selector);
     std::optional<int> FindProcess(winrt::hstring const& query) const;
     void SetContent(winrt::Microsoft::UI::Xaml::UIElement const& content);

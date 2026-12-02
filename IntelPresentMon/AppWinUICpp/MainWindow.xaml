@@ -14,7 +14,7 @@
             <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,0"
                         VerticalAlignment="Center">
                 <Image Source="Assets/AppIcon.png" Width="16" Height="16" />
-                <TextBlock x:Uid="AppTitle" Text="Fluent PresentMon" VerticalAlignment="Center"
+                <TextBlock x:Name="AppTitleText" x:Uid="AppTitle" Text="Fluent PresentMon" VerticalAlignment="Center"
                            Style="{ThemeResource CaptionTextBlockStyle}" />
             </StackPanel>
         </Grid>
@@ -48,7 +48,7 @@
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Edit" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItemSeparator />
-                <NavigationViewItemHeader x:Uid="NavSettings" Content="Settings" />
+                <NavigationViewItemHeader x:Name="NavSettingsHeader" x:Uid="NavSettings" Content="Settings" />
                 <NavigationViewItem x:Uid="NavOverlay" Content="Overlay" Tag="Overlay" AutomationProperties.AutomationId="NavOverlay">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="OutlineStar" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
@@ -70,13 +70,13 @@
             </NavigationView.MenuItems>
             <NavigationView.PaneFooter>
                 <StackPanel x:Name="AppearancePanel" Spacing="6" Margin="12,12,12,16" Visibility="Collapsed">
-                    <TextBlock x:Uid="AppearanceLabel" Text="Appearance" Style="{ThemeResource CaptionTextBlockStyle}" />
+                    <TextBlock x:Name="AppearanceLabel" x:Uid="AppearanceLabel" Text="Appearance" Style="{ThemeResource CaptionTextBlockStyle}" />
                     <ComboBox x:Name="AppearanceSelector" x:Uid="AppearanceSelector" SelectedIndex="2"
                               HorizontalAlignment="Stretch" AutomationProperties.AutomationId="AppearanceSelector"
                               AutomationProperties.Name="Appearance" SelectionChanged="Appearance_SelectionChanged">
-                        <ComboBoxItem x:Uid="AppearanceSystem" Content="System" />
-                        <ComboBoxItem x:Uid="AppearanceLight" Content="Light" />
-                        <ComboBoxItem x:Uid="AppearanceDark" Content="Dark" />
+                        <ComboBoxItem x:Name="AppearanceSystem" x:Uid="AppearanceSystem" Content="System" />
+                        <ComboBoxItem x:Name="AppearanceLight" x:Uid="AppearanceLight" Content="Light" />
+                        <ComboBoxItem x:Name="AppearanceDark" x:Uid="AppearanceDark" Content="Dark" />
                     </ComboBox>
                 </StackPanel>
             </NavigationView.PaneFooter>
