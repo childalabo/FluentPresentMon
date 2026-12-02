@@ -75,7 +75,6 @@
   <data name="The_selected_process_supplies_the_overlay_and_capture_data_" xml:space="preserve"><value>選択したプロセスをオーバーレイとキャプチャの対象にします。</value></data>
   <data name="Automatic_application_selection" xml:space="preserve"><value>アプリケーションを自動選択</value></data>
   <data name="Automatic_targeting" xml:space="preserve"><value>対象を自動選択</value></data>
-  <data name="Every_second__select_the_highest_load_application_whose_last_10_raw_GPU_Busy_samples_contain_a_change__Switching_targets_stops_an_active_capture_" xml:space="preserve"><value>1 秒ごとに、直近 10 個の GPU Busy 生サンプルに変化があるアプリケーションのうち、負荷が最も高いものを選択します。対象を切り替えると実行中のキャプチャを停止します。</value></data>
   <data name="Show_overlay" xml:space="preserve"><value>オーバーレイを表示</value></data>
   <data name="Display_the_configured_widgets_over_the_target_application_" xml:space="preserve"><value>設定したウィジェットを対象アプリケーション上に表示します。</value></data>
   <data name="Basic" xml:space="preserve"><value>基本</value></data>
@@ -309,4 +308,38 @@
   <data name="Minimum" xml:space="preserve"><value>最小</value></data>
   <data name="Maximum" xml:space="preserve"><value>最大</value></data>
   <data name="Autoscale" xml:space="preserve"><value>自動スケール</value></data>
+  <data name="Select_the_application_with_the_largest_total_GPU_Busy_over_each_5_second_interval__The_first_interval_after_enabling_is_0_2_seconds__Switching_targets_stops_an_active_capture_" xml:space="preserve"><value>5 秒ごとに、GPU Busy の合計が最も大きいアプリケーションを選択します。有効にした直後の最初の間隔は 0.2 秒です。対象を切り替えると実行中のキャプチャを停止します。</value></data>
+  <data name="Edit_hotkeys" xml:space="preserve"><value>ホットキーを編集</value></data>
+  <data name="Unknown_metric___0__" xml:space="preserve"><value>不明なメトリック ({0})</value></data>
+  <data name="For_smoother_sampling__use_a_polling_rate_that_is_a_whole_multiple_of_the_overlay_draw_rate__currently__0__FPS__" xml:space="preserve"><value>サンプリングを滑らかにするには、ポーリングレートをオーバーレイ描画レート (現在 {0} FPS) の整数倍にしてください。</value></data>
+  <data name="User_interface" xml:space="preserve"><value>ユーザーインターフェイス</value></data>
+  <data name="Architecture" xml:space="preserve"><value>アーキテクチャ</value></data>
+  <data name="Kernel_connection" xml:space="preserve"><value>カーネル接続</value></data>
+  <data name="Service_version" xml:space="preserve"><value>サービスのバージョン</value></data>
+  <data name="Service_build" xml:space="preserve"><value>サービスのビルド</value></data>
+  <data name="Service_build_time" xml:space="preserve"><value>サービスのビルド日時</value></data>
+  <data name="Middleware_API" xml:space="preserve"><value>ミドルウェア API</value></data>
+  <data name="Connecting_to_PresentMon___" xml:space="preserve"><value>PresentMon に接続しています...</value></data>
+  <data name="Not_connected__Start_PresentMon_exe_to_enable_tracking_and_capture_" xml:space="preserve"><value>未接続です。追跡とキャプチャを有効にするには PresentMon.exe を起動してください。</value></data>
+  <data name="Unable_to_connect_to_PresentMon" xml:space="preserve"><value>PresentMon に接続できません</value></data>
+  <data name="PresentMon_disconnected" xml:space="preserve"><value>PresentMon との接続が切断されました</value></data>
+  <data name="ETL_capture_is_currently_disabled_" xml:space="preserve"><value>ETL キャプチャは現在無効です。</value></data>
+  <data name="The_overlay_stopped_unexpectedly_" xml:space="preserve"><value>オーバーレイが予期せず停止しました。</value></data>
+  <data name="Selected_process_has_already_exited_" xml:space="preserve"><value>選択したプロセスは既に終了しています。</value></data>
+  <data name="Failed_to_initialize_PresentMon_API__Ensure_PresentMon_Service_is_running_" xml:space="preserve"><value>PresentMon API を初期化できませんでした。PresentMon Service が実行中か確認してください。</value></data>
+  <data name="Connected" xml:space="preserve"><value>接続済み</value></data>
+  <data name="None" xml:space="preserve"><value>なし</value></data>
+  <data name="Average" xml:space="preserve"><value>平均</value></data>
+  <data name="99th_Percentile" xml:space="preserve"><value>99 パーセンタイル</value></data>
+  <data name="95th_Percentile" xml:space="preserve"><value>95 パーセンタイル</value></data>
+  <data name="90th_Percentile" xml:space="preserve"><value>90 パーセンタイル</value></data>
+  <data name="1st_Percentile" xml:space="preserve"><value>1 パーセンタイル</value></data>
+  <data name="5th_Percentile" xml:space="preserve"><value>5 パーセンタイル</value></data>
+  <data name="10th_Percentile" xml:space="preserve"><value>10 パーセンタイル</value></data>
+  <data name="Midpoint" xml:space="preserve"><value>中間点</value></data>
+  <data name="Mid_Lerp" xml:space="preserve"><value>中間補間</value></data>
+  <data name="Newest_Point" xml:space="preserve"><value>最新値</value></data>
+  <data name="Oldest_Point" xml:space="preserve"><value>最古値</value></data>
+  <data name="Count" xml:space="preserve"><value>カウント</value></data>
+  <data name="Non_zero_Average" xml:space="preserve"><value>非ゼロ平均</value></data>
 </root>

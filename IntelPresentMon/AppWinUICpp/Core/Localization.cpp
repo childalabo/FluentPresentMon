@@ -35,7 +35,10 @@ namespace
 
     winrt::Microsoft::Windows::ApplicationModel::Resources::ResourceLoader& Loader()
     {
-        static auto loader = winrt::Microsoft::Windows::ApplicationModel::Resources::ResourceLoader(L"Resources");
+        // MRT Core's single-string constructor takes a PRI file name, not a resource map name.
+        // Load the app's default PRI and select the "Resources" subtree explicitly.
+        using winrt::Microsoft::Windows::ApplicationModel::Resources::ResourceLoader;
+        static auto loader = ResourceLoader(ResourceLoader::GetDefaultResourceFilePath(), L"Resources");
         return loader;
     }
 

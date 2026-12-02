@@ -74,7 +74,6 @@
   <data name="The_selected_process_supplies_the_overlay_and_capture_data_" xml:space="preserve"><value>The selected process supplies the overlay and capture data.</value></data>
   <data name="Automatic_application_selection" xml:space="preserve"><value>Automatic application selection</value></data>
   <data name="Automatic_targeting" xml:space="preserve"><value>Automatic targeting</value></data>
-  <data name="Every_second__select_the_highest_load_application_whose_last_10_raw_GPU_Busy_samples_contain_a_change__Switching_targets_stops_an_active_capture_" xml:space="preserve"><value>Every second, select the highest-load application whose last 10 raw GPU Busy samples contain a change. Switching targets stops an active capture.</value></data>
   <data name="Show_overlay" xml:space="preserve"><value>Show overlay</value></data>
   <data name="Display_the_configured_widgets_over_the_target_application_" xml:space="preserve"><value>Display the configured widgets over the target application.</value></data>
   <data name="Basic" xml:space="preserve"><value>Basic</value></data>
@@ -309,4 +308,38 @@
   <data name="Minimum" xml:space="preserve"><value>Minimum</value></data>
   <data name="Maximum" xml:space="preserve"><value>Maximum</value></data>
   <data name="Autoscale" xml:space="preserve"><value>Autoscale</value></data>
+  <data name="Select_the_application_with_the_largest_total_GPU_Busy_over_each_5_second_interval__The_first_interval_after_enabling_is_0_2_seconds__Switching_targets_stops_an_active_capture_" xml:space="preserve"><value>Select the application with the largest total GPU Busy over each 5-second interval. The first interval after enabling is 0.2 seconds. Switching targets stops an active capture.</value></data>
+  <data name="Edit_hotkeys" xml:space="preserve"><value>Edit hotkeys</value></data>
+  <data name="Unknown_metric___0__" xml:space="preserve"><value>Unknown metric ({0})</value></data>
+  <data name="For_smoother_sampling__use_a_polling_rate_that_is_a_whole_multiple_of_the_overlay_draw_rate__currently__0__FPS__" xml:space="preserve"><value>For smoother sampling, use a polling rate that is a whole multiple of the overlay draw rate (currently {0} FPS).</value></data>
+  <data name="User_interface" xml:space="preserve"><value>User interface</value></data>
+  <data name="Architecture" xml:space="preserve"><value>Architecture</value></data>
+  <data name="Kernel_connection" xml:space="preserve"><value>Kernel connection</value></data>
+  <data name="Service_version" xml:space="preserve"><value>Service version</value></data>
+  <data name="Service_build" xml:space="preserve"><value>Service build</value></data>
+  <data name="Service_build_time" xml:space="preserve"><value>Service build time</value></data>
+  <data name="Middleware_API" xml:space="preserve"><value>Middleware API</value></data>
+  <data name="Connecting_to_PresentMon___" xml:space="preserve"><value>Connecting to PresentMon...</value></data>
+  <data name="Not_connected__Start_PresentMon_exe_to_enable_tracking_and_capture_" xml:space="preserve"><value>Not connected. Start PresentMon.exe to enable tracking and capture.</value></data>
+  <data name="Unable_to_connect_to_PresentMon" xml:space="preserve"><value>Unable to connect to PresentMon</value></data>
+  <data name="PresentMon_disconnected" xml:space="preserve"><value>PresentMon disconnected</value></data>
+  <data name="ETL_capture_is_currently_disabled_" xml:space="preserve"><value>ETL capture is currently disabled.</value></data>
+  <data name="The_overlay_stopped_unexpectedly_" xml:space="preserve"><value>The overlay stopped unexpectedly.</value></data>
+  <data name="Selected_process_has_already_exited_" xml:space="preserve"><value>Selected process has already exited.</value></data>
+  <data name="Failed_to_initialize_PresentMon_API__Ensure_PresentMon_Service_is_running_" xml:space="preserve"><value>Failed to initialize PresentMon API. Ensure PresentMon Service is running.</value></data>
+  <data name="Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="Average" xml:space="preserve"><value>Average</value></data>
+  <data name="99th_Percentile" xml:space="preserve"><value>99th Percentile</value></data>
+  <data name="95th_Percentile" xml:space="preserve"><value>95th Percentile</value></data>
+  <data name="90th_Percentile" xml:space="preserve"><value>90th Percentile</value></data>
+  <data name="1st_Percentile" xml:space="preserve"><value>1st Percentile</value></data>
+  <data name="5th_Percentile" xml:space="preserve"><value>5th Percentile</value></data>
+  <data name="10th_Percentile" xml:space="preserve"><value>10th Percentile</value></data>
+  <data name="Midpoint" xml:space="preserve"><value>Midpoint</value></data>
+  <data name="Mid_Lerp" xml:space="preserve"><value>Mid Lerp</value></data>
+  <data name="Newest_Point" xml:space="preserve"><value>Newest Point</value></data>
+  <data name="Oldest_Point" xml:space="preserve"><value>Oldest Point</value></data>
+  <data name="Count" xml:space="preserve"><value>Count</value></data>
+  <data name="Non_zero_Average" xml:space="preserve"><value>Non-zero Average</value></data>
 </root>

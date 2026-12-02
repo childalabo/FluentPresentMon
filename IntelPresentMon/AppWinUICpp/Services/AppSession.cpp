@@ -5,6 +5,7 @@
 #include "../Core/AutomaticTargeting.h"
 #include "../Core/UiDiagnostics.h"
 #include "../Core/ConfigurationStore.h"
+#include "../Core/Localization.h"
 #include "../Core/Specification.h"
 #include "../Interop/KernelClient.h"
 
@@ -885,7 +886,7 @@ winrt::Windows::Foundation::IAsyncAction AppSession::PollProcessesAsync()
         if (!automaticTargetingError.empty()) {
             co_await ResumeOnDispatcher(dispatcher_);
             if (!closed_) {
-                Notify(std::string("Automatic targeting: ") + automaticTargetingError);
+                Notify(winrt::to_string(localization::Text("Automatic targeting")) + ": " + automaticTargetingError);
             }
             co_await winrt::resume_background();
             for (int elapsed = 0; elapsed < 5000 && !lifetime_.stop_requested(); elapsed += 100) {

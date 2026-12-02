@@ -847,7 +847,7 @@ void MainWindow::UpdateState()
     PageContent().IsEnabled(!closing_ && session_->IsReady() && (session_->IsConnected() || section_ == L"About"));
     ConnectionNotice().IsOpen(!session_->IsConnected());
     ConnectionNotice().Title(session_->IsReady() ? Local("PresentMon connection") : Local("Connecting"));
-    ConnectionNotice().Message(ToHString(session_->ConnectionStatus()));
+    ConnectionNotice().Message(Local(session_->ConnectionStatus()));
     ConnectionNotice().Severity(session_->IsReady() ? InfoBarSeverity::Warning : InfoBarSeverity::Informational);
     if (auto selected = session_->SelectedProcess()) ProcessStatus().Text(ToHString(selected->DisplayName()));
     else if (auto pid = session_->SelectedPid()) ProcessStatus().Text(Local("Process") + hstring(L" ") + to_hstring(*pid));
@@ -888,7 +888,7 @@ void MainWindow::ShowNotification(std::string const& message)
 {
     if (auto notice = Notice()) {
         notice.Title(Local("PresentMon"));
-        notice.Message(ToHString(message));
+        notice.Message(Local(message));
         notice.IsOpen(true);
     }
 }

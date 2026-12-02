@@ -219,8 +219,9 @@ namespace pmon::ui::views
             auto const drawRate = preferences_.OverlayDrawRate;
             auto const ratio = drawRate > 0.0 ? preferences_.MetricPollRate / drawRate : 0.0;
             pollHint.IsOpen(drawRate > 0.0 && std::abs(ratio - std::round(ratio)) > 0.00001);
-            pollHint.Message(H("For smoother sampling, use a polling rate that is a whole multiple of the overlay draw rate (currently "
-                + std::to_string(drawRate) + " FPS)."));
+            pollHint.Message(pmon::ui::localization::Format(
+                "For smoother sampling, use a polling rate that is a whole multiple of the overlay draw rate (currently {0} FPS).",
+                { std::to_string(drawRate) }));
         };
         auto poll = FormControls::Number("MetricPollRate", "Polling rate in hertz", preferences_.MetricPollRate, 1.0, 240.0, 1.0,
             events_.Guard([this, refreshPollHint](double value)
