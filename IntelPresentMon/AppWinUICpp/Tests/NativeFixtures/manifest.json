@@ -8,7 +8,7 @@
   "sourceHeaders": [
     {
       "path": "IntelPresentMon/KernelProcess/kact/PushSpecification.h",
-      "sha256": "30F9CAB3DA1A38D0863260948637487F380FBF281BABFC1ABB6BECF1D629DA72"
+      "sha256": "8248D3DD1CC815AE0AE42953096E17A7ADE39777E58AD04271CB956CF73F7C20"
     },
     {
       "path": "IntelPresentMon/KernelProcess/kact/Introspect.h",
@@ -16,15 +16,15 @@
     },
     {
       "path": "IntelPresentMon/KernelProcess/kact/OpenSession.h",
-      "sha256": "9374F6BA4DBAA241163BBDEADB336D8E1B6D8071FB9EB42382A80C423B9E98E8"
+      "sha256": "8D3D9E334EA2A7894BF9522D679B5FD204B1504EA4D3AAF251274EB3925BAFCA"
     },
     {
       "path": "IntelPresentMon/KernelProcess/kact/BindHotkey.h",
-      "sha256": "2F1C785753ABF1A41BF3DBD661BCFF6610BCF3BB7663D924AEF56AD15584975F"
+      "sha256": "5C6BBE5B12E646A33CBDE2184A43AD24AD68CDD3D4F7CE8ADC60F72AEE83B1F9"
     },
     {
       "path": "IntelPresentMon/Core/source/kernel/OverlaySpec.h",
-      "sha256": "7A115CA8B85C4538389D2A88AB89C95524A452FD974A94F55D09FAB8EFE1BD36"
+      "sha256": "FAC2DCCFCED155EB558A95256BA7A29A9203F45D873215635CE6C1F765678EA1"
     },
     {
       "path": "IntelPresentMon/Core/source/gfx/layout/Enums.h",
@@ -59,13 +59,13 @@
     },
     {
       "file": "empty-spec.bin",
-      "bytes": 228,
-      "sha256": "D88698E52DD7413FEE45534845A2D2C9D4B40292CF02C0463AD872A8BE6D50CF"
+      "bytes": 229,
+      "sha256": "AB65435C6E1818C177BC1B86E78912C84C0DC3AD7584DC72FB16E2575185ABB4"
     },
     {
       "file": "full-spec.bin",
-      "bytes": 614,
-      "sha256": "92739C345FCA583B2B25D0C4C8500B7E066B6F30F1C465B19ED609387560EAC3"
+      "bytes": 615,
+      "sha256": "E28A96DD524F523FB14196DCD3EE499A0522164446C2561306081767755E6627"
     },
     {
       "file": "introspect.bin",

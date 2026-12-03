@@ -346,4 +346,6 @@
   <data name="Language_used_for_the_PresentMon_interface__System_default_follows_the_Windows_display_language_" xml:space="preserve"><value>Language used for the PresentMon interface. System default follows the Windows display language.</value></data>
   <data name="System_default" xml:space="preserve"><value>System default</value></data>
   <data name="Unable_to_save_the_display_language" xml:space="preserve"><value>Unable to save the display language</value></data>
+  <data name="High_GPU_priority" xml:space="preserve"><value>High GPU priority</value></data>
+  <data name="Keep_the_overlay_responsive_when_the_GPU_is_fully_loaded__Turn_this_off_if_it_affects_the_game_or_other_applications_" xml:space="preserve"><value>Keep the overlay responsive when the GPU is fully loaded. Turn this off if it affects the game or other applications.</value></data>
 </root>

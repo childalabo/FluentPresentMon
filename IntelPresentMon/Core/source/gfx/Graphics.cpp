@@ -5,7 +5,9 @@
 #include "OptionalDebugLayer.h"
 #include <Core/source/infra/Logging.h>
 #include <CommonUtilities/log/HrLogger.h>
+#include <array>
 #include <format>
+#include <optional>
 
 #pragma comment(lib, "dxgi")
 #pragma comment(lib, "d3d11")
@@ -18,32 +20,33 @@ namespace p2c::gfx
 {
     using namespace ::pmon::util;
 
-    namespace
+    void Graphics::SetHighGpuPriority(bool enable)
     {
-        // Raise the GPU scheduling priority of this process so that the overlay is still drawn on time
-        // when the GPU is saturated by the target or by a screen scaler running at realtime priority.
-        // The overlay is the only GPU work in this process, so this takes very little GPU time.
-        void RaiseGpuPriority_()
-        {
-            // values of D3DKMT_SCHEDULINGPRIORITYCLASS, which is only declared in a driver header
-            constexpr int priorityHigh = 4;
-            constexpr int priorityRealtime = 5;
-            using SetPriorityClassFn = LONG(APIENTRY*)(HANDLE, int);
-            const auto hGdi = GetModuleHandleW(L"gdi32.dll");
-            const auto pSetPriorityClass = hGdi ? reinterpret_cast<SetPriorityClassFn>(
-                GetProcAddress(hGdi, "D3DKMTSetProcessSchedulingPriorityClass")) : nullptr;
-            if (!pSetPriorityClass) {
-                pmlog_warn("GPU scheduling priority cannot be set on this system");
+        // values of D3DKMT_SCHEDULINGPRIORITYCLASS, which is only declared in a driver header
+        constexpr int priorityNormal = 2;
+        constexpr int priorityHigh = 4;
+        constexpr int priorityRealtime = 5;
+        static std::optional<bool> current;
+        if (current == enable) return;
+        current = enable;
+
+        using SetPriorityClassFn = LONG(APIENTRY*)(HANDLE, int);
+        const auto hGdi = GetModuleHandleW(L"gdi32.dll");
+        const auto pSetPriorityClass = hGdi ? reinterpret_cast<SetPriorityClassFn>(
+            GetProcAddress(hGdi, "D3DKMTSetProcessSchedulingPriorityClass")) : nullptr;
+        if (!pSetPriorityClass) {
+            pmlog_warn("GPU scheduling priority cannot be set on this system");
+            return;
+        }
+        // fall back to the next priority if the first one is not permitted
+        const auto candidates = enable ? std::array{ priorityRealtime, priorityHigh } : std::array{ priorityNormal, priorityNormal };
+        for (const int priority : candidates) {
+            if (pSetPriorityClass(GetCurrentProcess(), priority) >= 0) {
+                pmlog_info(std::format("GPU scheduling priority class set to {}", priority));
                 return;
             }
-            for (const int priority : { priorityRealtime, priorityHigh }) {
-                if (pSetPriorityClass(GetCurrentProcess(), priority) >= 0) {
-                    pmlog_info(std::format("GPU scheduling priority class set to {}", priority));
-                    return;
-                }
-            }
-            pmlog_warn("Failed to raise GPU scheduling priority");
         }
+        pmlog_warn("Failed to set GPU scheduling priority");
     }
 
 	Graphics::Graphics(HWND hWnd, DimensionsI dimensions, float upscaleFactor, bool enableTearing, bool enableAlpha)
@@ -51,8 +54,6 @@ namespace p2c::gfx
         dims{ dimensions },
         enableAlpha{ enableAlpha }
 	{
-        RaiseGpuPriority_();
-
         // Direct3D 11 stuff
         bool debugLayerEnabled = IS_DEBUG;
         if (auto hr = CreateWithOptionalDebugLayer(debugLayerEnabled, [&](bool debug) {

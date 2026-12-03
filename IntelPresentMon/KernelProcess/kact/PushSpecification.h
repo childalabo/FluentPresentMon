@@ -194,6 +194,7 @@ namespace ACT_NS
                 bool enableAutotargetting;
                 float upscaleFactor;
                 std::optional<int> adapterId; // Uncertain: may be a different type in your system.
+                bool highGpuPriority = true;
 
                 template<class A> void serialize(A& ar) {
                     ar(CEREAL_NVP(capturePath),
@@ -229,7 +230,8 @@ namespace ACT_NS
                         CEREAL_NVP(enableTargetBlocklist),
                         CEREAL_NVP(enableAutotargetting),
                         CEREAL_NVP(upscaleFactor),
-                        CEREAL_NVP(adapterId));
+                        CEREAL_NVP(adapterId),
+                        CEREAL_NVP(highGpuPriority));
                 }
             } preferences;
 

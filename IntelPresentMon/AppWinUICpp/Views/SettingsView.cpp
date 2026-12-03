@@ -138,6 +138,9 @@ namespace pmon::ui::views
         layout_.Children().Append(FormControls::Row("Graphics scaling", "Enlarge overlay graphics for readability on high DPI displays. Factor ranges from 1 to 5.", scaleControls));
         AddNumber("OverlayDrawRate", "Draw rate", "Number of times the overlay is drawn per second (FPS).",
             preferences_.OverlayDrawRate, 1.0, 120.0, 1.0, [this](double value) { preferences_.OverlayDrawRate = value; });
+        AddToggle("HighGpuPriority", "High GPU priority",
+            "Keep the overlay responsive when the GPU is fully loaded. Turn this off if it affects the game or other applications.",
+            preferences_.HighGpuPriority, [this](bool value) { preferences_.HighGpuPriority = value; });
         AddColor(layout_, "OverlayBackgroundColor", "Background color", "Background color and opacity of the entire overlay.",
             preferences_.OverlayBackgroundColor, [this](core::RgbaColor value) { preferences_.OverlayBackgroundColor = value; });
 

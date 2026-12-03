@@ -61,7 +61,8 @@
             "upscaleFactor": 1.75,
             "adapterId": {
                 "nullopt": true
-            }
+            },
+            "highGpuPriority": false
         },
         "widgets": []
     }

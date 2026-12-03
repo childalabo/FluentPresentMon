@@ -346,4 +346,6 @@
   <data name="Language_used_for_the_PresentMon_interface__System_default_follows_the_Windows_display_language_" xml:space="preserve"><value>PresentMon の画面に使用する言語です。「システムの既定」は Windows の表示言語に従います。</value></data>
   <data name="System_default" xml:space="preserve"><value>システムの既定</value></data>
   <data name="Unable_to_save_the_display_language" xml:space="preserve"><value>表示言語を保存できませんでした</value></data>
+  <data name="High_GPU_priority" xml:space="preserve"><value>高いGPU優先度</value></data>
+  <data name="Keep_the_overlay_responsive_when_the_GPU_is_fully_loaded__Turn_this_off_if_it_affects_the_game_or_other_applications_" xml:space="preserve"><value>GPUの負荷が高いときも、オーバーレイの表示が遅れにくくなります。ゲームやほかのアプリに影響する場合はオフにしてください。</value></data>
 </root>

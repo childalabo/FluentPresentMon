@@ -63,7 +63,8 @@
             "adapterId": {
                 "nullopt": false,
                 "data": 7
-            }
+            },
+            "highGpuPriority": false
         },
         "widgets": [
             {

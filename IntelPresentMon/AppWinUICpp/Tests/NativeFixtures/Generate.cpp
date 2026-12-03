@@ -80,6 +80,7 @@ spec::Params FullSpecification()
     p.enableAutotargetting = false;
     p.upscaleFactor = 1.75f;
     p.adapterId = 7;
+    p.highGpuPriority = false;
 
     spec::Graph graph{};
     graph.metrics = {

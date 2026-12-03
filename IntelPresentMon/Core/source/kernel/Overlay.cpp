@@ -205,6 +205,7 @@ namespace p2c::kern
     {
         UpdateDataSets_();
         if (!headless) {
+            Graphics::SetHighGpuPriority(pSpec->highGpuPriority);
             pWindow = MakeWindow_(pos_);
             pGfx = std::make_unique<Graphics>(pWindow->GetHandle(), graphicsDimensions, upscaleFactor,
                 cli::Options::Get().allowTearing, !cli::Options::Get().disableAlpha);
@@ -294,6 +295,7 @@ namespace p2c::kern
         if (!pWindow) return;
 
         pSpec = std::move(pSpec_);
+        Graphics::SetHighGpuPriority(pSpec->highGpuPriority);
         UpdateDataSets_();
         pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, pCaptureIndicatorText);
         UpdateCaptureStatusText_();

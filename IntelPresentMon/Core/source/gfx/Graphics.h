@@ -34,6 +34,10 @@ namespace p2c::gfx
         Graphics(const Graphics&) = delete;
         Graphics& operator=(const Graphics&) = delete;
         ~Graphics();
+        // Set the GPU scheduling priority of this process.  With high priority, the overlay is still drawn
+        // on time when the GPU is saturated by the target or by a screen scaler running at realtime priority.
+        // The overlay is the only GPU work in this process, so this takes very little GPU time.
+        static void SetHighGpuPriority(bool enable);
         void BeginFrame();
         void EndFrame();
         const DimensionsI& GetDimensions() const;

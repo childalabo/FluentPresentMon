@@ -63,6 +63,7 @@ namespace kproc
             .hideAlways = pref.hideAlways,
             .independentKernelWindow = pref.independentWindow,
             .generateStats = pref.generateStats,
+            .highGpuPriority = pref.highGpuPriority,
         });
         if (pref.adapterId && *pref.adapterId > 0) {
             pSpec->frameQueryAdapterId = uint32_t(*pref.adapterId);

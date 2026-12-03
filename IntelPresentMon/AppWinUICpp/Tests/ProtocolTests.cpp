@@ -404,6 +404,7 @@ namespace pmon::ui::tests
             preferences.EnableAutotargetting = false;
             preferences.UpscaleFactor = 1.75;
             preferences.AdapterId = 7;
+            preferences.HighGpuPriority = false;
 
             auto graph = std::make_shared<core::Graph>();
             graph->Metrics = {
