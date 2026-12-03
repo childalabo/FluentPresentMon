@@ -141,6 +141,9 @@ namespace pmon::ui::views
         AddToggle("HighGpuPriority", "High GPU priority",
             "Keep the overlay responsive when the GPU is fully loaded. Turn this off if it affects the game or other applications.",
             preferences_.HighGpuPriority, [this](bool value) { preferences_.HighGpuPriority = value; });
+        AddToggle("ShowGeneratedFps", "FPS after frame generation",
+            "Show the present and display rates of an external frame generator that covers the target, such as Lossless Scaling.",
+            preferences_.ShowGeneratedFps, [this](bool value) { preferences_.ShowGeneratedFps = value; });
         AddColor(layout_, "OverlayBackgroundColor", "Background color", "Background color and opacity of the entire overlay.",
             preferences_.OverlayBackgroundColor, [this](core::RgbaColor value) { preferences_.OverlayBackgroundColor = value; });
 

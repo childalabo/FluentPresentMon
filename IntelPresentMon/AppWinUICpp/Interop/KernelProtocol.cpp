@@ -265,6 +265,7 @@ namespace pmon::ui::interop
         writer.Float((float)preferences.UpscaleFactor);
         writer.OptionalInt32(preferences.AdapterId);
         writer.Bool(preferences.HighGpuPriority);
+        writer.Bool(preferences.ShowGeneratedFps);
         writer.List(specification.Widgets, [&writer](const std::shared_ptr<core::Widget>& widget) {
             if (!widget) {
                 throw std::invalid_argument("Specification cannot contain a null widget.");

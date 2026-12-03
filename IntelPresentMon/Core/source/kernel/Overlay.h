@@ -15,6 +15,7 @@
 #include "WindowActivateHandler.h"
 #include "OverlaySpec.h"
 #include "MetricPackMapper.h"
+#include "GeneratedFps.h"
 
 namespace p2c::gfx::lay
 {
@@ -105,6 +106,7 @@ namespace p2c::kern
         TaskScheduler scheduler_;
         pmon::PresentMon* pm;
         pmon::MetricFetcherFactory fetcherFactory;
+        GeneratedFps generatedFps;
         std::unique_ptr<MetricPackMapper> pPackMapper;
         ::pmon::util::win::Handle hProcess;
         win::EventHookManager::Token moveHandlerToken;

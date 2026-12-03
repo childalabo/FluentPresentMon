@@ -348,4 +348,6 @@
   <data name="Unable_to_save_the_display_language" xml:space="preserve"><value>Unable to save the display language</value></data>
   <data name="High_GPU_priority" xml:space="preserve"><value>High GPU priority</value></data>
   <data name="Keep_the_overlay_responsive_when_the_GPU_is_fully_loaded__Turn_this_off_if_it_affects_the_game_or_other_applications_" xml:space="preserve"><value>Keep the overlay responsive when the GPU is fully loaded. Turn this off if it affects the game or other applications.</value></data>
+  <data name="FPS_after_frame_generation" xml:space="preserve"><value>FPS after frame generation</value></data>
+  <data name="Show_the_present_and_display_rates_of_an_external_frame_generator_that_covers_the_target__such_as_Lossless_Scaling_" xml:space="preserve"><value>Show the present and display rates of an external frame generator that covers the target, such as Lossless Scaling.</value></data>
 </root>

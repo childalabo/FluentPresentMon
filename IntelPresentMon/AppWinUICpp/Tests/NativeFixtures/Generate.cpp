@@ -81,6 +81,7 @@ spec::Params FullSpecification()
     p.upscaleFactor = 1.75f;
     p.adapterId = 7;
     p.highGpuPriority = false;
+    p.showGeneratedFps = true;
 
     spec::Graph graph{};
     graph.metrics = {

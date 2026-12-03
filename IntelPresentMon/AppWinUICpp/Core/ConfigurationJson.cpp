@@ -262,6 +262,7 @@ namespace pmon::ui::core
             result["enableTargetBlocklist"] = value.EnableTargetBlocklist;
             result["enableAutotargetting"] = value.EnableAutotargetting;
             result["highGpuPriority"] = value.HighGpuPriority;
+            result["showGeneratedFps"] = value.ShowGeneratedFps;
             result["overlayMargin"] = value.OverlayMargin;
             result["overlayBorder"] = value.OverlayBorder;
             result["overlayPadding"] = value.OverlayPadding;
@@ -310,6 +311,7 @@ namespace pmon::ui::core
             Read(object, "enableTargetBlocklist", value.EnableTargetBlocklist);
             Read(object, "enableAutotargetting", value.EnableAutotargetting);
             Read(object, "highGpuPriority", value.HighGpuPriority);
+            Read(object, "showGeneratedFps", value.ShowGeneratedFps);
             ReadNumber(object, "overlayMargin", value.OverlayMargin);
             ReadNumber(object, "overlayBorder", value.OverlayBorder);
             ReadNumber(object, "overlayPadding", value.OverlayPadding);
@@ -320,7 +322,7 @@ namespace pmon::ui::core
             if (const auto item = object.find("overlayBackgroundColor"); item != object.end() && !item->is_null()) value.OverlayBackgroundColor = RgbaColorFromJson(*item);
             if (const auto item = object.find("graphFont"); item != object.end() && !item->is_null()) value.GraphFont = GraphFontFromJson(*item);
             ReadNumber(object, "adapterId", value.AdapterId);
-            value.AdditionalProperties = Extensions(object, { "selectedPreset", "capturePath", "captureDelay", "enableCaptureDelay", "captureDuration", "enableCaptureDuration", "hideDuringCapture", "hideAlways", "enablePerMetricDeviceSelection", "independentWindow", "metricPollRate", "overlayDrawRate", "telemetrySamplingPeriodMs", "etwFlushPeriod", "manualEtwFlush", "metricsOffset", "metricsWindow", "overlayPosition", "timeRange", "overlayWidth", "upscale", "upscaleFactor", "generateStats", "enableTargetBlocklist", "enableAutotargetting", "highGpuPriority", "overlayMargin", "overlayBorder", "overlayPadding", "graphMargin", "graphBorder", "graphPadding", "overlayBorderColor", "overlayBackgroundColor", "graphFont", "adapterId" });
+            value.AdditionalProperties = Extensions(object, { "selectedPreset", "capturePath", "captureDelay", "enableCaptureDelay", "captureDuration", "enableCaptureDuration", "hideDuringCapture", "hideAlways", "enablePerMetricDeviceSelection", "independentWindow", "metricPollRate", "overlayDrawRate", "telemetrySamplingPeriodMs", "etwFlushPeriod", "manualEtwFlush", "metricsOffset", "metricsWindow", "overlayPosition", "timeRange", "overlayWidth", "upscale", "upscaleFactor", "generateStats", "enableTargetBlocklist", "enableAutotargetting", "highGpuPriority", "showGeneratedFps", "overlayMargin", "overlayBorder", "overlayPadding", "graphMargin", "graphBorder", "graphPadding", "overlayBorderColor", "overlayBackgroundColor", "graphFont", "adapterId" });
             return value;
         }
 

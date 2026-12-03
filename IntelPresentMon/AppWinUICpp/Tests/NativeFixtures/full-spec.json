@@ -64,7 +64,8 @@
                 "nullopt": false,
                 "data": 7
             },
-            "highGpuPriority": false
+            "highGpuPriority": false,
+            "showGeneratedFps": true
         },
         "widgets": [
             {

@@ -62,7 +62,8 @@
             "adapterId": {
                 "nullopt": true
             },
-            "highGpuPriority": false
+            "highGpuPriority": false,
+            "showGeneratedFps": true
         },
         "widgets": []
     }

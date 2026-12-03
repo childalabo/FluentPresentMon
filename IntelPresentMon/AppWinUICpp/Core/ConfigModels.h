@@ -93,6 +93,7 @@ namespace pmon::ui::core
         bool EnableTargetBlocklist = true;
         bool EnableAutotargetting = false;
         bool HighGpuPriority = true;
+        bool ShowGeneratedFps = true;
         double OverlayMargin = 0.0;
         double OverlayBorder = 0.0;
         double OverlayPadding = 10.0;

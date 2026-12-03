@@ -78,6 +78,7 @@
     <ClInclude Include="source\pmon\Timekeeper.h" />
     <ClInclude Include="source\kernel\OverlaySpec.h" />
     <ClInclude Include="source\kernel\Kernel.h" />
+    <ClInclude Include="source\kernel\GeneratedFps.h" />
     <ClInclude Include="source\kernel\Overlay.h" />
     <ClInclude Include="source\kernel\WindowMoveHandler.h" />
     <ClInclude Include="source\win\EventHookHandler.h" />

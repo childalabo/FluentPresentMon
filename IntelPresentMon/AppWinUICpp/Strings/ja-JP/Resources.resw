@@ -348,4 +348,6 @@
   <data name="Unable_to_save_the_display_language" xml:space="preserve"><value>表示言語を保存できませんでした</value></data>
   <data name="High_GPU_priority" xml:space="preserve"><value>高いGPU優先度</value></data>
   <data name="Keep_the_overlay_responsive_when_the_GPU_is_fully_loaded__Turn_this_off_if_it_affects_the_game_or_other_applications_" xml:space="preserve"><value>GPUの負荷が高いときも、オーバーレイの表示が遅れにくくなります。ゲームやほかのアプリに影響する場合はオフにしてください。</value></data>
+  <data name="FPS_after_frame_generation" xml:space="preserve"><value>フレーム生成後のFPS</value></data>
+  <data name="Show_the_present_and_display_rates_of_an_external_frame_generator_that_covers_the_target__such_as_Lossless_Scaling_" xml:space="preserve"><value>Lossless Scaling など、対象を覆って表示する外部フレーム生成ソフトの Present と Display のFPSを表示します。</value></data>
 </root>

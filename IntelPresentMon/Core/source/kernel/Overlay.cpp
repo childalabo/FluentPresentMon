@@ -42,8 +42,8 @@ namespace p2c::kern
     // free functions used by Overlay
     namespace
     {
-        // Finds topmost windows of other processes that cover the whole target, e.g. the output window of a
-        // screen scaler
+        // Finds windows of other processes that are above the target and cover all of it, e.g. the output window
+        // of a screen scaler
         struct CoverScan_
         {
             // in
@@ -56,6 +56,7 @@ namespace p2c::kern
             bool overlayCovered = false;
             bool screenCapturerFound = false;
             bool overlayAboveScreenCapturer = false;
+            DWORD coveringPid = 0;
 
             static BOOL CALLBACK Callback(HWND hWnd, LPARAM lParam)
             {
@@ -68,7 +69,7 @@ namespace p2c::kern
                     scan.overlayFound = true;
                     return TRUE;
                 }
-                if (!IsWindowVisible(hWnd) || !(GetWindowLongPtrW(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST)) {
+                if (!IsWindowVisible(hWnd)) {
                     return TRUE;
                 }
                 DWORD pid = 0;
@@ -85,6 +86,13 @@ namespace p2c::kern
                 if (SUCCEEDED(DwmGetWindowAttribute(hWnd, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) && cloaked) {
                     return TRUE;
                 }
+                if (!scan.coveringPid) {
+                    scan.coveringPid = pid;
+                }
+                // scalers may drop the topmost style for a moment, the order is only changed for topmost windows
+                if (!(GetWindowLongPtrW(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST)) {
+                    return TRUE;
+                }
                 // A window that excludes itself from capture (WDA_EXCLUDEFROMCAPTURE, which is not always
                 // defined for the Windows version we target) while covering the target is showing a capture
                 // of the screen below it.
@@ -92,9 +100,10 @@ namespace p2c::kern
                 if (GetWindowDisplayAffinity(hWnd, &affinity) && affinity == 0x11) {
                     scan.screenCapturerFound = true;
                     scan.overlayAboveScreenCapturer = scan.overlayFound;
+                    scan.coveringPid = pid;
                 }
-                else if (!scan.overlayFound) {
-                    scan.overlayCovered = true;
+                else {
+                    scan.overlayCovered = scan.overlayCovered || !scan.overlayFound;
                 }
                 return TRUE;
             }
@@ -105,6 +114,7 @@ namespace p2c::kern
             const OverlaySpec& spec,
             MetricPackMapper& mapper,
             pmon::MetricFetcherFactory& fetcherFactory,
+            GeneratedFps& generatedFps,
             std::shared_ptr<TextElement>& captureIndicator)
         {
             auto pRoot = FlexElement::Make({}, { "doc" });
@@ -156,6 +166,20 @@ namespace p2c::kern
                 }
             }
 
+            // frame rates after external frame generation
+            if (generatedFps.IsEnabled()) {
+                auto pContainer = gfx::lay::FlexElement::Make({}, { "readout-container" });
+                const auto metrics = GeneratedFps::GetMetrics();
+                for (size_t i = 0; i < metrics.size(); ++i) {
+                    auto metInfo = fetcherFactory.GetMetricInfo(metrics[i]);
+                    pContainer->AddChild(gfx::lay::ReadoutElement::Make(
+                        metInfo.isNonNumeric, L"FG " + metInfo.fullName, std::move(metInfo.unitLabel),
+                        generatedFps.GetText(i)
+                    ));
+                }
+                pRoot->AddChild(std::move(pContainer));
+            }
+
             // capture state indicator
             pRoot->AddChild(FlexElement::Make(
                 {
@@ -189,6 +213,7 @@ namespace p2c::kern
         pSpec{ std::move(pSpec_) },
         scheduler_{ pSpec->metricPollRate, pSpec->overlayDrawRate, 10 },
         fetcherFactory{ *pm },
+        generatedFps{ *pm },
         pPackMapper{ std::move(pPackMapper_) },
         hProcess{ OpenProcess(SYNCHRONIZE, TRUE, proc.pid) },
         moveHandlerToken{ win::EventHookManager::AddHandler(std::make_shared<WindowMoveHandler>(proc, this)) },
@@ -209,7 +234,7 @@ namespace p2c::kern
             pWindow = MakeWindow_(pos_);
             pGfx = std::make_unique<Graphics>(pWindow->GetHandle(), graphicsDimensions, upscaleFactor,
                 cli::Options::Get().allowTearing, !cli::Options::Get().disableAlpha);
-            pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, pCaptureIndicatorText);
+            pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, generatedFps, pCaptureIndicatorText);
         }
         UpdateCaptureStatusText_();
         AdjustOverlaySituation_(position);
@@ -243,6 +268,7 @@ namespace p2c::kern
         // remove stale data packs, register new query, fill new fetchers
         pPackMapper->CommitChanges(proc.pid, pSpec->averagingWindowSize,
             pSpec->metricsOffset, fetcherFactory);
+        generatedFps.Configure(!headless && pSpec->showGeneratedFps, pSpec->averagingWindowSize, pSpec->metricsOffset);
     }
 
     std::unique_ptr<win::KernelWindow> Overlay::MakeWindow_(std::optional<Vec2I> pos_)
@@ -297,7 +323,7 @@ namespace p2c::kern
         pSpec = std::move(pSpec_);
         Graphics::SetHighGpuPriority(pSpec->highGpuPriority);
         UpdateDataSets_();
-        pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, pCaptureIndicatorText);
+        pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, generatedFps, pCaptureIndicatorText);
         UpdateCaptureStatusText_();
         scheduler_ = { pSpec->metricPollRate, pSpec->overlayDrawRate, 10 },
         hideDuringCapture = pSpec->hideDuringCapture;
@@ -347,6 +373,7 @@ namespace p2c::kern
             throw TargetLostException{};
         }
         pPackMapper->Populate(pm->GetTracker(), timestamp);
+        generatedFps.Populate(timestamp);
     }
 
     void Overlay::UpdateTargetRect(const RectI& newRect)
@@ -466,8 +493,7 @@ namespace p2c::kern
 
     void Overlay::UpdateCoveringWindows_()
     {
-        // independent windows are ordered by the user
-        if (!pWindow || pWindow->Standard()) return;
+        if (!pWindow) return;
 
         const auto now = std::chrono::high_resolution_clock::now();
         if (lastCoverCheckTime && now - *lastCoverCheckTime < std::chrono::milliseconds{ 250 }) return;
@@ -482,9 +508,14 @@ namespace p2c::kern
             .hOverlay = pWindow->GetHandle(),
             .hTarget = proc.hWnd,
             .targetPid = proc.pid,
-            .targetRect = targetRect,
+            .targetRect = win::GetWindowClientRectIOpt(proc.hWnd).value_or(targetRect),
         };
         EnumWindows(&CoverScan_::Callback, reinterpret_cast<LPARAM>(&scan));
+
+        generatedFps.SetProcess(scan.coveringPid ? std::optional<uint32_t>{ scan.coveringPid } : std::nullopt);
+
+        // independent windows are ordered by the user
+        if (pWindow->Standard()) return;
 
         // These windows are shown without being activated, which does not trigger UpdateTargetOrder().
         if (scan.screenCapturerFound) {

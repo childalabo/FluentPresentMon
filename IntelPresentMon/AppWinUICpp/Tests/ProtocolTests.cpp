@@ -405,6 +405,7 @@ namespace pmon::ui::tests
             preferences.UpscaleFactor = 1.75;
             preferences.AdapterId = 7;
             preferences.HighGpuPriority = false;
+            preferences.ShowGeneratedFps = true;
 
             auto graph = std::make_shared<core::Graph>();
             graph->Metrics = {
