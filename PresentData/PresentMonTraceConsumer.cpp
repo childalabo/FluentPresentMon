@@ -774,9 +774,14 @@ void PMTraceConsumer::HandleDxgkPresentHistory(
     // Lookup the in-progress present.  It should not have a known
     // DxgkPresentHistoryToken yet, so if it does we assume we looked up a
     // present whose tracking was lost.
+    //
+    // FLIPMANAGER tokens don't come from a runtime present (e.g., they are used to deliver frames to a
+    // Windows.Graphics.Capture session), so they must not be matched to a runtime present that is
+    // in progress on another thread.  Otherwise, that present would lose its display information.
+    auto const mayBeDeferredByDriver = presentModel != Microsoft_Windows_DxgKrnl::PresentModel::D3DKMT_PM_FLIPMANAGER;
     std::shared_ptr<PresentEvent> presentEvent;
     for (;;) {
-        presentEvent = FindOrCreatePresent(hdr);
+        presentEvent = FindOrCreatePresent(hdr, mayBeDeferredByDriver);
         if (presentEvent == nullptr) {
             return;
         }
@@ -2577,7 +2582,7 @@ std::shared_ptr<PresentEvent> PMTraceConsumer::FindPresentByThreadId(uint32_t th
     return ii == mPresentByThreadId.end() ? std::shared_ptr<PresentEvent>() : ii->second;
 }
 
-std::shared_ptr<PresentEvent> PMTraceConsumer::FindOrCreatePresent(EVENT_HEADER const& hdr)
+std::shared_ptr<PresentEvent> PMTraceConsumer::FindOrCreatePresent(EVENT_HEADER const& hdr, bool mayBeDeferredByDriver)
 {
     // First, we check if there is an in-progress present that was last
     // operated on from this same thread.
@@ -2593,7 +2598,8 @@ std::shared_ptr<PresentEvent> PMTraceConsumer::FindOrCreatePresent(EVENT_HEADER 
     auto presentsByThisProcess = &mOrderedPresentsByProcessId[hdr.ProcessId];
     for (auto const& pr : *presentsByThisProcess) {
         present = pr.second;
-        if (present->DriverThreadId == 0 &&
+        if (mayBeDeferredByDriver &&
+            present->DriverThreadId == 0 &&
             present->SeenDxgkPresent == false &&
             present->SeenWin32KEvents == false &&
             present->PresentMode == PresentMode::Unknown) {

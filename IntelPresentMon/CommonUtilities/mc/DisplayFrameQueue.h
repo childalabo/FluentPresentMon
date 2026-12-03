@@ -72,7 +72,7 @@ namespace pmon::util::metrics
             const FrameData& present,
             size_t displayIndex,
             const SwapChainCoreState& chain) const;
-        void ApplyNvV2Adjustment_(ReadyDisplayRow& row) const;
+        void ApplyNvV2Adjustment_(const QpcConverter& qpc, ReadyDisplayRow& row) const;
         void AcceptDisplayOrder_(ReadyDisplayRow& row);
         // --- Step 2: complete display timing for already-held rows ---
         // Supplies nextScreenTime lookahead to rows held only on displayTimingComplete,

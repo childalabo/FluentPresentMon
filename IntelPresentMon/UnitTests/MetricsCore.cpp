@@ -1989,6 +1989,40 @@ TEST_CLASS(ComputeMetricsForPresentTests)
         }
 
 
+        TEST_METHOD(NvCollapsedPresent_V2_FlipDelayOutlierDoesNotFreezeDisplayTimes)
+        {
+            // A single present with an implausible flip delay must not affect the display times of all of
+            // the presents that follow it.
+            constexpr uint64_t interval = 83'333; // 120 Hz at 10 MHz
+            constexpr uint64_t outlier = 200'000'000; // 20 s
+            constexpr size_t outlierIndex = 10;
+
+            QpcConverter qpc(10'000'000, 0);
+            UnifiedSwapChain swapChain{};
+            size_t displayedAfterOutlier = 0;
+            size_t withoutDisplayChange = 0;
+
+            for (size_t i = 0; i < 120; ++i) {
+                FrameData frame{};
+                frame.presentStartTime = 10'000'000 + i * interval;
+                frame.timeInPresent = 1'000;
+                frame.readyTime = frame.presentStartTime + 10'000;
+                frame.finalState = PresentResult::Presented;
+                frame.flipDelay = i == outlierIndex ? outlier : 0;
+                frame.displayed.PushBack({ FrameType::NotSet, frame.presentStartTime + 50'000 + frame.flipDelay });
+
+                for (const auto& row : swapChain.ProcessPresent(qpc, std::move(frame))) {
+                    if (row.present.presentStartTime > 10'000'000 + (outlierIndex + 1) * interval) {
+                        ++displayedAfterOutlier;
+                        withoutDisplayChange += row.computed.metrics.msBetweenDisplayChange == 0.;
+                    }
+                }
+            }
+
+            Assert::IsTrue(displayedAfterOutlier > 90);
+            Assert::AreEqual(size_t(0), withoutDisplayChange, L"Display times must recover after the outlier");
+        }
+
         TEST_METHOD(NvCollapsedPresent_V1_AdjustsCurrentScreenTimeAndFlipDelay)
         {
             // Legacy PresentMon V1 behavior: when the previous displayed screen time (adjusted by flipDelay)

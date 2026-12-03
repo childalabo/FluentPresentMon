@@ -627,7 +627,7 @@ struct PMTraceConsumer
     void SetThreadPresent(uint32_t threadId, std::shared_ptr<PresentEvent> const& present);
     std::shared_ptr<PresentEvent> FindPresentByThreadId(uint32_t threadId);
     std::shared_ptr<PresentEvent> FindPresentBySubmitSequence(uint32_t submitSequence);
-    std::shared_ptr<PresentEvent> FindOrCreatePresent(EVENT_HEADER const& hdr);
+    std::shared_ptr<PresentEvent> FindOrCreatePresent(EVENT_HEADER const& hdr, bool mayBeDeferredByDriver = true);
 
     void TrackPresent(std::shared_ptr<PresentEvent> present, OrderedPresents* presentsByThisProcess);
     void StopTrackingPresent(std::shared_ptr<PresentEvent> const& present);

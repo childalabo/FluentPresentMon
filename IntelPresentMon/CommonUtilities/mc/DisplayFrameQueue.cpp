@@ -46,7 +46,7 @@ namespace pmon::util::metrics
                 continue;
             }
 
-            ApplyNvV2Adjustment_(row);
+            ApplyNvV2Adjustment_(qpc, row);
 
             // This displayed instance is lookahead for rows that were complete except
             // for nextScreenTime.
@@ -517,10 +517,16 @@ namespace pmon::util::metrics
         return row;
     }
 
-    void DisplayFrameQueue::ApplyNvV2Adjustment_(ReadyDisplayRow& row) const
+    void DisplayFrameQueue::ApplyNvV2Adjustment_(const QpcConverter& qpc, ReadyDisplayRow& row) const
     {
         if (lastAcceptedPresentStartTime_ == row.present.presentStartTime ||
             row.present.displayed.Empty()) {
+            return;
+        }
+        // Collapsed presents overlap by a few frames at most.  Ignore an implausible previous screen time, as
+        // the adjustment would carry it over from present to present until the actual time has caught up.
+        constexpr double maxOverlapMs = 500.;
+        if (qpc.DeltaUnsignedMilliSeconds(row.screenTime, lastAcceptedScreenTime_) > maxOverlapMs) {
             return;
         }
         FrameData previous{};
