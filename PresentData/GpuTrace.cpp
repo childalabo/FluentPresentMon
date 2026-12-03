@@ -140,8 +140,7 @@ void GpuTrace::RegisterContext(uint64_t hContext, uint64_t hDevice, uint32_t nod
 //     Context_Stop hContext=C
 void GpuTrace::RegisterHwQueueContext(uint64_t hContext, uint64_t parentDxgHwQueue)
 {
-    DebugAssert(mContexts.find(hContext)         != mContexts.end());
-    DebugAssert(mContexts.find(parentDxgHwQueue) == mContexts.end());
+    DebugAssert(mContexts.find(hContext) != mContexts.end());
 
     // Look up the context C, which we're calling the parent context.  We
     // should already have seen a Context_Start event.
@@ -154,6 +153,15 @@ void GpuTrace::RegisterHwQueueContext(uint64_t hContext, uint64_t parentDxgHwQue
     DebugAssert(parentContext->mParentContext == 0);
     DebugAssert(parentContext->mIsHwQueue == false);
     parentContext->mIsParentContext = true;
+
+    // Sometimes there are duplicate start events (e.g., when another trace session is started).  Keep
+    // the existing context in that case, since its node may already be tracking queued packets.
+    auto jj = mContexts.find(parentDxgHwQueue);
+    if (jj != mContexts.end() && jj->second.mIsHwQueue && jj->second.mParentContext == hContext) {
+        jj->second.mPacketTrace = parentContext->mPacketTrace;
+        return;
+    }
+    DebugAssert(jj == mContexts.end());
 
     // Create a new context for the HWQueue.  Even though they map the same
     // device engine, HWQueues need their own context so that tracked sequence

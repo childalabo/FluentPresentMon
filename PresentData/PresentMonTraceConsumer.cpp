@@ -2682,6 +2682,21 @@ void PMTraceConsumer::RuntimePresentStart(Runtime runtime, EVENT_HEADER const& h
         return;
     }
 
+    // DWM may omit PresentStart/PresentStop around its flips (see HandleDxgkFlip()), which leaves the
+    // flip in mPresentByThreadId.  DWM can then also issue unrelated DXGI presents on the same thread
+    // (e.g., observed during DXGI desktop duplication).  If the flip was already submitted then it can
+    // be tracked to display without the thread lookup, so only remove it from the thread tracking.
+    // Otherwise, TrackPresent() would consider it lost along with every present that depends on it.
+    if (hdr.ProcessId == DwmProcessId) {
+        auto ii = mPresentByThreadId.find(hdr.ThreadId);
+        if (ii != mPresentByThreadId.end() &&
+            ii->second->Runtime == Runtime::Other &&
+            ii->second->PresentMode == PresentMode::Hardware_Legacy_Flip &&
+            ii->second->QueueSubmitSequence != 0) {
+            mPresentByThreadId.erase(ii);
+        }
+    }
+
     auto present = std::make_shared<PresentEvent>();
 
     VerboseTraceBeforeModifyingPresent(present.get());
@@ -2784,10 +2799,9 @@ void PMTraceConsumer::RuntimePresentStop(Runtime runtime, EVENT_HEADER const& hd
 
     // If the Present() call failed, no more analysis is needed.
     if (FAILED(result)) {
-        // Check expected state (a new Present() that has only been started).
-        DebugAssert(present->TimeInPresent == 0);
-        DebugAssert(present->IsCompleted   == false);
-        DebugAssert(present->IsLost        == false);
+        // Check expected state (a new Present() that has only been started and stopped).
+        DebugAssert(present->IsCompleted == false);
+        DebugAssert(present->IsLost      == false);
         DebugAssert(present->DependentPresents.empty());
 
         present->PresentFailed = true;
