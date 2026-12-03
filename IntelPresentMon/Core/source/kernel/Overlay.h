@@ -70,6 +70,7 @@ namespace p2c::kern
         std::unique_ptr<win::KernelWindow> MakeWindow_(std::optional<gfx::Vec2I> pos_);
         gfx::Vec2I CalculateOverlayPosition_() const;
         bool IsHidden_() const;
+        void UpdateCoveringWindows_();
         // types
         enum class HideMode
         {
@@ -123,6 +124,7 @@ namespace p2c::kern
         bool hideDuringCapture;
         bool hideAlways;
         std::optional<std::chrono::high_resolution_clock::time_point> lastMoveTime;
+        std::optional<std::chrono::high_resolution_clock::time_point> lastCoverCheckTime;
         bool headless;
     };
 }

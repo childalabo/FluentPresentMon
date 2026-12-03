@@ -26,6 +26,9 @@
 #include <PresentMonAPIWrapper/StaticQuery.h>
 #include <CommonUtilities/Exception.h>
 #include <CommonUtilities/str/String.h>
+#include <dwmapi.h>
+
+#pragma comment(lib, "dwmapi")
 
 
 namespace p2c::kern
@@ -39,6 +42,64 @@ namespace p2c::kern
     // free functions used by Overlay
     namespace
     {
+        // Finds topmost windows of other processes that cover the whole target, e.g. the output window of a
+        // screen scaler
+        struct CoverScan_
+        {
+            // in
+            HWND hOverlay = nullptr;
+            HWND hTarget = nullptr;
+            DWORD targetPid = 0;
+            RectI targetRect;
+            // out
+            bool overlayFound = false;
+            bool overlayCovered = false;
+            bool screenCapturerFound = false;
+            bool overlayAboveScreenCapturer = false;
+
+            static BOOL CALLBACK Callback(HWND hWnd, LPARAM lParam)
+            {
+                // windows are enumerated from the top of the z-order to the bottom
+                auto& scan = *reinterpret_cast<CoverScan_*>(lParam);
+                if (hWnd == scan.hTarget) {
+                    return FALSE;
+                }
+                if (hWnd == scan.hOverlay) {
+                    scan.overlayFound = true;
+                    return TRUE;
+                }
+                if (!IsWindowVisible(hWnd) || !(GetWindowLongPtrW(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST)) {
+                    return TRUE;
+                }
+                DWORD pid = 0;
+                GetWindowThreadProcessId(hWnd, &pid);
+                if (pid == scan.targetPid || pid == GetCurrentProcessId()) {
+                    return TRUE;
+                }
+                RECT r{};
+                if (!GetWindowRect(hWnd, &r) || !win::RectToRectI(r).Contains(scan.targetRect)) {
+                    return TRUE;
+                }
+                // cloaked windows are reported as visible but are not on screen
+                DWORD cloaked = 0;
+                if (SUCCEEDED(DwmGetWindowAttribute(hWnd, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) && cloaked) {
+                    return TRUE;
+                }
+                // A window that excludes itself from capture (WDA_EXCLUDEFROMCAPTURE, which is not always
+                // defined for the Windows version we target) while covering the target is showing a capture
+                // of the screen below it.
+                DWORD affinity = 0;
+                if (GetWindowDisplayAffinity(hWnd, &affinity) && affinity == 0x11) {
+                    scan.screenCapturerFound = true;
+                    scan.overlayAboveScreenCapturer = scan.overlayFound;
+                }
+                else if (!scan.overlayFound) {
+                    scan.overlayCovered = true;
+                }
+                return TRUE;
+            }
+        };
+
         auto MakeDocument_(
             gfx::Graphics& gfx,
             const OverlaySpec& spec,
@@ -401,6 +462,45 @@ namespace p2c::kern
         return (pWriter && hideDuringCapture) || hideAlways;
     }
 
+    void Overlay::UpdateCoveringWindows_()
+    {
+        // independent windows are ordered by the user
+        if (!pWindow || pWindow->Standard()) return;
+
+        const auto now = std::chrono::high_resolution_clock::now();
+        if (lastCoverCheckTime && now - *lastCoverCheckTime < std::chrono::milliseconds{ 250 }) return;
+        lastCoverCheckTime = now;
+
+        // only change the order while the target is in use
+        DWORD foregroundPid = 0;
+        GetWindowThreadProcessId(GetForegroundWindow(), &foregroundPid);
+        if (foregroundPid != proc.pid) return;
+
+        CoverScan_ scan{
+            .hOverlay = pWindow->GetHandle(),
+            .hTarget = proc.hWnd,
+            .targetPid = proc.pid,
+            .targetRect = targetRect,
+        };
+        EnumWindows(&CoverScan_::Callback, reinterpret_cast<LPARAM>(&scan));
+
+        // These windows are shown without being activated, which does not trigger UpdateTargetOrder().
+        if (scan.screenCapturerFound) {
+            // The overlay is part of the captured screen, so it must stay between the target and the window
+            // that shows the capture.  Otherwise it is drawn twice and disturbs the pacing of the capture.
+            if (!scan.overlayFound) {
+                pWindow->SetTopmost();
+            }
+            if (!scan.overlayFound || scan.overlayAboveScreenCapturer) {
+                pWindow->ClearTopmost();
+            }
+        }
+        else if (scan.overlayCovered) {
+            // Only the target is captured, so the overlay has to be shown above the window.
+            pWindow->SetTopmost();
+        }
+    }
+
     void Overlay::Render_()
     {
         if (!pWindow) return;
@@ -455,6 +555,7 @@ namespace p2c::kern
                 }
             }
             if (!IsHidden_()) {
+                UpdateCoveringWindows_();
                 pmlog_mark mkRender;
                 Render_();
                 pmlog_perf(clog::p::overlay)("Overlay draw time").mark(mkRender);
