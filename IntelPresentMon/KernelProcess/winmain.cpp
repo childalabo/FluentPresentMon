@@ -20,8 +20,10 @@
 #include <CommonUtilities/win/ProcessMapBuilder.h>
 #include <Versioning/BuildId.h>
 #include <Shobjidl.h>
+#include <evntrace.h>
 #include <boost/process/v2/process.hpp>
 #include <boost/process/v2/windows/as_user_launcher.hpp>
+#include <boost/process/v2/windows/show_window.hpp>
 #include <ranges>
 #include <iostream>
 #include <filesystem>
@@ -109,6 +111,32 @@ namespace kproc
 		freopen_s(&f, "CONOUT$", "w", stderr);
 		freopen_s(&f, "CONIN$", "r", stdin);
 	}
+
+	// The child service is terminated when this process exits, which leaves its trace session running. A
+	// session that nobody reads fills up, and can keep other sessions from receiving events.
+	class ChildTraceSessionGuard_
+	{
+	public:
+		ChildTraceSessionGuard_(std::string name) : name_{ std::move(name) } {}
+		~ChildTraceSessionGuard_()
+		{
+			struct
+			{
+				EVENT_TRACE_PROPERTIES properties;
+				char name[1024];
+			} buffer{};
+			buffer.properties.Wnode.BufferSize = sizeof(buffer);
+			buffer.properties.LoggerNameOffset = offsetof(decltype(buffer), name);
+			const auto status = ControlTraceA(0, name_.c_str(), &buffer.properties, EVENT_TRACE_CONTROL_STOP);
+			if (status != ERROR_SUCCESS && status != ERROR_WMI_INSTANCE_NOT_FOUND) {
+				pmlog_warn("failed to stop trace session of child service").pmwatch(status);
+			}
+		}
+		ChildTraceSessionGuard_(const ChildTraceSessionGuard_&) = delete;
+		ChildTraceSessionGuard_& operator=(const ChildTraceSessionGuard_&) = delete;
+	private:
+		std::string name_;
+	};
 
 	enum class ConcurrentUiInstanceAction
 	{
@@ -379,6 +407,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 		const auto logSvcPipe = opt.logSvcPipe.AsOptional().value_or(
 			std::format("pm2-child-svc-log-{}", GetCurrentProcessId()));
 		as::io_context ioctx;
+		std::optional<ChildTraceSessionGuard_> svcTraceSessionGuard; // must outlive the child service
 		std::optional<bp2::basic_process<as::io_context::executor_type>> svcChild;
 		if (opt.svcAsChild) {
 			// compile fixed CLI options
@@ -409,7 +438,10 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 				::pmon::util::file::ScopedWorkingDirectory setInstallWorkingDirectory{
 					infra::util::FolderResolver::ResolveInstallPath()
 				};
-				svcChild = bp2::windows::default_launcher{}(ioctx, "PresentMonService.exe"s, std::move(args));
+				// the child gets its own console if there is none to share, which should not be visible
+				svcChild = bp2::windows::default_launcher{}(ioctx, "PresentMonService.exe"s, std::move(args),
+					bp2::windows::show_window_hide);
+				svcTraceSessionGuard.emplace(*opt.etwSessionName);
 			}
 			// wait for pipe availability of service api
 			if (!::pmon::util::win::WaitForNamedPipe(*opt.controlPipe + "-in", 1500000)) {
