@@ -114,7 +114,6 @@ namespace p2c::kern
             const OverlaySpec& spec,
             MetricPackMapper& mapper,
             pmon::MetricFetcherFactory& fetcherFactory,
-            GeneratedFps& generatedFps,
             std::shared_ptr<TextElement>& captureIndicator)
         {
             auto pRoot = FlexElement::Make({}, { "doc" });
@@ -164,20 +163,6 @@ namespace p2c::kern
                 catch (...) {
                     pmlog_warn("Failed building a widget into document");
                 }
-            }
-
-            // frame rates after external frame generation
-            if (generatedFps.IsEnabled()) {
-                auto pContainer = gfx::lay::FlexElement::Make({}, { "readout-container" });
-                const auto metrics = GeneratedFps::GetMetrics();
-                for (size_t i = 0; i < metrics.size(); ++i) {
-                    auto metInfo = fetcherFactory.GetMetricInfo(metrics[i]);
-                    pContainer->AddChild(gfx::lay::ReadoutElement::Make(
-                        metInfo.isNonNumeric, L"FG " + metInfo.fullName, std::move(metInfo.unitLabel),
-                        generatedFps.GetText(i)
-                    ));
-                }
-                pRoot->AddChild(std::move(pContainer));
             }
 
             // capture state indicator
@@ -234,7 +219,7 @@ namespace p2c::kern
             pWindow = MakeWindow_(pos_);
             pGfx = std::make_unique<Graphics>(pWindow->GetHandle(), graphicsDimensions, upscaleFactor,
                 cli::Options::Get().allowTearing, !cli::Options::Get().disableAlpha);
-            pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, generatedFps, pCaptureIndicatorText);
+            pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, pCaptureIndicatorText);
         }
         UpdateCaptureStatusText_();
         AdjustOverlaySituation_(position);
@@ -267,8 +252,7 @@ namespace p2c::kern
         }
         // remove stale data packs, register new query, fill new fetchers
         pPackMapper->CommitChanges(proc.pid, pSpec->averagingWindowSize,
-            pSpec->metricsOffset, fetcherFactory);
-        generatedFps.Configure(!headless && pSpec->showGeneratedFps, pSpec->averagingWindowSize, pSpec->metricsOffset);
+            pSpec->metricsOffset, fetcherFactory, generatedFps);
     }
 
     std::unique_ptr<win::KernelWindow> Overlay::MakeWindow_(std::optional<Vec2I> pos_)
@@ -323,7 +307,7 @@ namespace p2c::kern
         pSpec = std::move(pSpec_);
         Graphics::SetHighGpuPriority(pSpec->highGpuPriority);
         UpdateDataSets_();
-        pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, generatedFps, pCaptureIndicatorText);
+        pRoot = MakeDocument_(*pGfx, *pSpec, *pPackMapper, fetcherFactory, pCaptureIndicatorText);
         UpdateCaptureStatusText_();
         scheduler_ = { pSpec->metricPollRate, pSpec->overlayDrawRate, 10 },
         hideDuringCapture = pSpec->hideDuringCapture;
@@ -372,8 +356,8 @@ namespace p2c::kern
                 .pmwatch(proc.parentId);
             throw TargetLostException{};
         }
-        pPackMapper->Populate(pm->GetTracker(), timestamp);
         generatedFps.Populate(timestamp);
+        pPackMapper->Populate(pm->GetTracker(), timestamp);
     }
 
     void Overlay::UpdateTargetRect(const RectI& newRect)

@@ -4,6 +4,7 @@
 #include "../Core/source/gfx/layout/style/RawAttributeHelpers.h"
 #include "../Core/source/gfx/layout/style/Stylesheet.h"
 #include "../Core/source/gfx/prim/Enums.h"
+#include "../Core/source/kernel/GeneratedMetric.h"
 #include "../Core/source/kernel/OverlaySpec.h"
 #include "../Core/source/gfx/base/Geometry.h"
 #include "kact/PushSpecification.h"
@@ -11,6 +12,7 @@
 #include "../PresentMonAPIWrapperCommon/Introspection.h"
 #include "../Interprocess/source/SystemDeviceId.h"
 #include "../Core/source/pmon/QualifiedMetricAvailability.h"
+#include <algorithm>
 #include <optional>
 
 namespace kproc
@@ -64,7 +66,6 @@ namespace kproc
             .independentKernelWindow = pref.independentWindow,
             .generateStats = pref.generateStats,
             .highGpuPriority = pref.highGpuPriority,
-            .showGeneratedFps = pref.showGeneratedFps,
         });
         if (pref.adapterId && *pref.adapterId > 0) {
             pSpec->frameQueryAdapterId = uint32_t(*pref.adapterId);
@@ -453,6 +454,25 @@ namespace kproc
                 }
                 else {
                     pmlog_warn(std::format("Unknown widget type; variant index [{}]", widget.index()));
+                }
+            }
+        }
+
+        // add frame rates after external frame generation, unless the loadout already has them
+        if (pref.showGeneratedFps) {
+            const auto isGenerated = [](const auto& spec) { return kern::IsGeneratedMetric(spec.metric.metricId); };
+            const auto hasGenerated = std::ranges::any_of(pSpec->widgets, [&](const auto& widget) {
+                if (auto pGraph = std::get_if<kern::GraphSpec>(&widget)) {
+                    return std::ranges::any_of(pGraph->metrics, isGenerated);
+                }
+                return isGenerated(std::get<kern::ReadoutSpec>(widget));
+            });
+            if (!hasGenerated) {
+                for (const auto source : kern::generatedMetricSources) {
+                    pSpec->widgets.push_back(kern::ReadoutSpec{
+                        .metric = { .metricId = kern::MakeGeneratedMetricId(source), .statId = PM_STAT_AVG },
+                        .tag = "fg",
+                    });
                 }
             }
         }

@@ -1,5 +1,6 @@
 #pragma once
 #include "DataFetchPack.h"
+#include "GeneratedFps.h"
 #include "../pmon/MetricFetcherFactory.h"
 #include "../pmon/DynamicQuery.h"
 #include "../pmon/Timekeeper.h"
@@ -38,12 +39,14 @@ namespace p2c::kern
 	class MetricPackMapper
 	{
 	public:
-		void CommitChanges(uint32_t pid, double winSizeMs, double metricOffsetMs, pmon::MetricFetcherFactory& factory)
+		void CommitChanges(uint32_t pid, double winSizeMs, double metricOffsetMs, pmon::MetricFetcherFactory& factory,
+			GeneratedFps& generatedFps)
 		{
 			// if there was an empty  widget payload, just clear everyting out and bail
 			if (usageMap_.empty()) {
 				metricPackMap_.clear();
 				pQuery_.reset();
+				generatedFps.Configure({}, winSizeMs, metricOffsetMs);
 				return;
 			}
 			// eliminate data / packs which are not necessary anymore
@@ -72,10 +75,15 @@ namespace p2c::kern
 			}
 			usageMap_.clear();
 			std::vector<QualifiedMetric> qualifiedMetrics;
+			std::vector<QualifiedMetric> generatedMetrics;
 			for (auto& [qmet, pPack] : metricPackMap_) {
 				if (!pPack.dataUnavailable) {
-					qualifiedMetrics.push_back(qmet);
+					(IsGeneratedMetric(qmet.metricId) ? generatedMetrics : qualifiedMetrics).push_back(qmet);
 				}
+			}
+			generatedFps.Configure(generatedMetrics, winSizeMs, metricOffsetMs);
+			for (size_t i = 0; i < generatedMetrics.size(); ++i) {
+				metricPackMap_[generatedMetrics[i]].pFetcher = generatedFps.GetFetcher(i);
 			}
 			pmlog_verb(v::core_metric)("Metrics for query build:\n" + [&] { return qualifiedMetrics |
 				vi::transform([](auto& q) {return "    " + q.Dump(); }) |

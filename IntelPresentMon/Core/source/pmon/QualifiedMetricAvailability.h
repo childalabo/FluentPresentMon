@@ -1,6 +1,7 @@
 // Copyright (C) 2022 Intel Corporation
 // SPDX-License-Identifier: MIT
 #pragma once
+#include "../kernel/GeneratedMetric.h"
 #include "../kernel/OverlaySpec.h"
 #include <PresentMonAPIWrapper/PresentMonAPIWrapper.h>
 #include "../../../Interprocess/source/SystemDeviceId.h"
@@ -12,7 +13,7 @@ namespace p2c::pmon
         const pmapi::intro::Root& introRoot,
         const kern::QualifiedMetric& qmet)
     {
-        const auto metricView = introRoot.FindMetric((PM_METRIC)qmet.metricId);
+        const auto metricView = introRoot.FindMetric(kern::GetSourceMetric(qmet.metricId));
         const auto metricType = metricView.GetType();
         const bool isStaticMetric = metricType == PM_METRIC_TYPE_STATIC;
 

@@ -98,7 +98,6 @@ namespace p2c::kern
         bool independentKernelWindow;
         bool generateStats;
         bool highGpuPriority = true;
-        bool showGeneratedFps = true;
         std::optional<uint32_t> frameQueryAdapterId;
         std::vector<std::shared_ptr<gfx::lay::sty::Stylesheet>> sheets;
     };

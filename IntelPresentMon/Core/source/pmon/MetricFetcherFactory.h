@@ -5,6 +5,7 @@
 #include "metric/MetricFetcher.h"
 #include "metric/DynamicPollingFetcher.h"
 #include "DynamicQuery.h"
+#include "../kernel/GeneratedMetric.h"
 #include "../kernel/OverlaySpec.h"
 #include "../pmon/PresentMon.h"
 #include <CommonUtilities/str/String.h>
@@ -59,7 +60,7 @@ namespace p2c::pmon
             MetricInfo info;
 
             auto& intro = pm_.GetIntrospectionRoot();
-            const auto metric = intro.FindMetric((PM_METRIC)qmet.metricId);
+            const auto metric = intro.FindMetric(kern::GetSourceMetric(qmet.metricId));
             info.fullName = ToWide(metric.Introspect().GetName());
             // find max array size among all devices with availability
             uint32_t arraySize = 0;
@@ -95,6 +96,9 @@ namespace p2c::pmon
                 info.fullName.erase(0, 2);
                 size_t nonSpace = info.fullName.find_first_not_of(L" ");
                 info.fullName.erase(0, nonSpace);
+            }
+            if (kern::IsGeneratedMetric(qmet.metricId)) {
+                info.fullName = L"FG " + info.fullName;
             }
             // add unit abbreviation to the end if metric is not dimensionless
             if (auto&& unit = metric.GetPreferredUnitHint(); unit != PM_UNIT_DIMENSIONLESS && unit) {

@@ -3,6 +3,7 @@
 #include "KernelExecutionContext.h"
 #include <format>
 #include "../../Core/source/kernel/Kernel.h"
+#include "../../Core/source/kernel/GeneratedMetric.h"
 #include "../../PresentMonAPIWrapper/PresentMonAPIWrapper.h"
 #include "../../Interprocess/source/SystemDeviceId.h"
 #include "../../Interprocess/source/IntrospectionPopulators.h"
@@ -228,6 +229,15 @@ namespace ACT_NS
                     .availableStatIds = std::move(stats),
                     .numeric = rn::contains(numericTypes, m.GetDataTypeInfo().GetPolledType()),
                     });
+
+                // add the variant that is measured after external frame generation
+                if (rn::contains(p2c::kern::generatedMetricSources, m.GetId())) {
+                    auto generated = res.metrics.back();
+                    generated.id = (PM_METRIC)p2c::kern::MakeGeneratedMetricId(m.GetId());
+                    generated.name = "FG " + generated.name;
+                    generated.description += " (after external frame generation, e.g. Lossless Scaling)";
+                    res.metrics.push_back(std::move(generated));
+                }
             }
 
             // --- stats ---
