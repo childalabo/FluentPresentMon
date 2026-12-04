@@ -44,7 +44,7 @@ namespace pmon::ui::views
             std::vector<std::string> names;
             names.reserve(metrics.size());
             for (const auto* metric : metrics) {
-                names.push_back(label(*metric));
+                names.push_back(to_string(Text(label(*metric))));
             }
             return names;
         }
@@ -53,7 +53,7 @@ namespace pmon::ui::views
         {
             auto items = single_threaded_vector<IInspectable>();
             for (const auto& value : values) {
-                items.Append(box_value(Text(value)));
+                items.Append(box_value(to_hstring(value)));
             }
             return items;
         }
@@ -438,7 +438,7 @@ namespace pmon::ui::views
                     std::transform(term.begin(), term.end(), term.begin(), [](unsigned char character) { return (char)std::tolower(character); });
                     return folded.find(term) != std::string::npos;
                 };
-                if (contains(metric.Name) || contains(metric.Description)) filtered.push_back(labels[i]);
+                if (contains(metric.Name) || contains(labels[i]) || contains(metric.Description)) filtered.push_back(labels[i]);
             }
             box.ItemsSource(StringItems(filtered));
         });
@@ -464,7 +464,7 @@ namespace pmon::ui::views
             if (!selected) {
                 const auto query = to_string(args.QueryText());
                 const auto it = std::find_if(choices.begin(), choices.end(), [&query](const auto* metric) {
-                    return _stricmp(metric->Name.c_str(), query.c_str()) == 0;
+                    return _stricmp(metric->Name.c_str(), query.c_str()) == 0 || to_string(Text(metric->Name)) == query;
                 });
                 if (it != choices.end()) selected = (size_t)(it - choices.begin());
             }
