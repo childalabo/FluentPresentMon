@@ -40,8 +40,8 @@ void NVTraceConsumer::HandleNvidiaDisplayDriverEvent(EVENT_RECORD* const pEventR
             assert(!delay);
             assert(ts);
             // proposedFlipTime in number of ticks
-            proposedFlipTime = ts;
             auto t1 = *(uint64_t*)&hdr.TimeStamp;
+            proposedFlipTime = CorrectNvFlipTime(ts, t1);
             if (proposedFlipTime >= t1) {
                 delay = proposedFlipTime - t1;
             }

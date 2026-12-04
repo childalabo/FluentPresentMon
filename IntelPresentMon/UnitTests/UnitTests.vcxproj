@@ -104,6 +104,7 @@
   <ItemGroup>
     <ClCompile Include="ExtremeQueue.cpp" />
     <ClCompile Include="FixedVectorTests.cpp" />
+    <ClCompile Include="NvFlipTimeTests.cpp" />
     <ClCompile Include="GpuBusySampleWindowTests.cpp" />
     <ClCompile Include="GlobalHotkeyTests.cpp" />
     <ClCompile Include="InterPresentActivityTests.cpp" />

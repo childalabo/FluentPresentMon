@@ -15,6 +15,16 @@ struct NvFlipRequest {
     uint32_t FlipToken;
 };
 
+// Returns the flip time reported by the driver, corrected to be near the time of the event.
+//
+// The driver may report a flip time that is slightly before the event with an
+// extra 2^32 ticks (about 430 seconds) added. Flips are never scheduled that
+// far from the event, so only the low 32 bits of the difference are used.
+inline uint64_t CorrectNvFlipTime(uint64_t reportedFlipTime, uint64_t eventTime)
+{
+    return eventTime + (int64_t)(int32_t)(uint32_t)(reportedFlipTime - eventTime);
+}
+
 struct NVTraceConsumer
 {
     NVTraceConsumer();
