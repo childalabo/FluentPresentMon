@@ -6,6 +6,10 @@
 
 # PresentMon
 
+**日本語の説明: [README.ja.md](README.ja.md)**
+
+This fork of [FluentPresentMon](https://github.com/millfi/FluentPresentMon) also measures frame rates after external frame generation, such as Lossless Scaling. See [README.ja.md](README.ja.md) (Japanese) for what is different and how to use it.
+
 PresentMon is a set of tools to capture and analyze the high-level performance characteristics of graphics applications on Windows.  PresentMon traces key performance metrics such as the CPU, GPU, and Display frame durations and latencies; and works across different graphics API such as DirectX, OpenGL, and Vulkan, different hardware configurations, and for both desktop and UWP applications.
 
 This repository contains several components:
