@@ -10,7 +10,15 @@ namespace p2c::kern
     // Metrics that are measured after external frame generation.  They are identified by the ID of the regular
     // metric plus an offset, so that widgets can use them like any other metric.
     inline constexpr int32_t generatedMetricOffset = 0x10000;
-    inline constexpr std::array generatedMetricSources{ PM_METRIC_PRESENTED_FPS, PM_METRIC_DISPLAYED_FPS };
+    inline constexpr std::array generatedMetricSources{
+        PM_METRIC_PRESENTED_FPS,
+        PM_METRIC_DISPLAYED_FPS,
+        PM_METRIC_PRESENTED_FRAME_TIME,
+        PM_METRIC_DISPLAYED_FRAME_TIME,
+        PM_METRIC_UNTIL_DISPLAYED,
+    };
+    // shown when the loadout has no generated metrics
+    inline constexpr std::array defaultGeneratedMetricSources{ PM_METRIC_PRESENTED_FPS, PM_METRIC_DISPLAYED_FPS };
 
     constexpr bool IsGeneratedMetric(int32_t metricId)
     {

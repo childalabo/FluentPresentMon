@@ -468,7 +468,7 @@ namespace kproc
                 return isGenerated(std::get<kern::ReadoutSpec>(widget));
             });
             if (!hasGenerated) {
-                for (const auto source : kern::generatedMetricSources) {
+                for (const auto source : kern::defaultGeneratedMetricSources) {
                     pSpec->widgets.push_back(kern::ReadoutSpec{
                         .metric = { .metricId = kern::MakeGeneratedMetricId(source), .statId = PM_STAT_AVG },
                         .tag = "fg",
