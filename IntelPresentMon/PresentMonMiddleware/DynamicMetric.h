@@ -53,11 +53,13 @@ namespace pmon::mid
     class DynamicMetricBinding : public DynamicMetric<S>
     {
     public:
-        DynamicMetricBinding(PM_METRIC metric, std::optional<double> reciprocationFactor, bool needsDynamicAbs)
+        DynamicMetricBinding(PM_METRIC metric, std::optional<double> reciprocationFactor, bool needsDynamicAbs,
+            bool zeroIsMissing)
             :
             metric_{ metric },
             reciprocationFactor_{ reciprocationFactor },
-            needsDynamicAbs_{ needsDynamicAbs }
+            needsDynamicAbs_{ needsDynamicAbs },
+            zeroIsMissing_{ zeroIsMissing }
         {
         }
 
@@ -69,6 +71,9 @@ namespace pmon::mid
         void AddSample(const S& sample) override
         {
             const auto value = AdjustSample_(sample.*MemberPtr);
+            if (zeroIsMissing_ && detail::DynamicStatSampleAdapter<T>::IsZero(value)) {
+                return;
+            }
             // if samples has reserved size, it is needed
             if (samples_.capacity() && detail::DynamicStatSampleAdapter<T>::HasValue(value)) {
                 samples_.push_back(value);
@@ -212,6 +217,7 @@ namespace pmon::mid
         PM_METRIC metric_;
         std::optional<double> reciprocationFactor_;
         bool needsDynamicAbs_ = false;
+        bool zeroIsMissing_ = false;
         mutable boost::container::vector<T> samples_;
         std::vector<std::unique_ptr<DynamicStat<T>>> statPtrs_;
         std::vector<DynamicStat<T>*> needsUpdatePtrs_;
@@ -234,7 +240,7 @@ namespace pmon::mid
                         auto reciprocationFactor = util::metrics::GetReciprocationFactor<Metric>();
                         const auto needsDynamicAbs = util::metrics::NeedsDynamicAbs<Metric>();
                         return std::make_unique<DynamicMetricBinding<S, MemberType, memberPtr>>(
-                            Metric, reciprocationFactor, needsDynamicAbs);
+                            Metric, reciprocationFactor, needsDynamicAbs, util::metrics::IsZeroMissing<Metric>);
                     }
                 }
                 if constexpr (requires { &S::value; }) {
@@ -242,7 +248,7 @@ namespace pmon::mid
                     constexpr auto memberPtr = &S::value;
                     using MemberInfo = util::MemberPointerInfo<decltype(memberPtr)>;
                     using MemberType = typename MemberInfo::MemberType;
-                    return std::make_unique<DynamicMetricBinding<S, MemberType, memberPtr>>(Metric, std::nullopt, false);
+                    return std::make_unique<DynamicMetricBinding<S, MemberType, memberPtr>>(Metric, std::nullopt, false, false);
                 }
                 pmlog_error("Cannot make dynamic metric for").pmwatch((int)Metric);
                 return {};

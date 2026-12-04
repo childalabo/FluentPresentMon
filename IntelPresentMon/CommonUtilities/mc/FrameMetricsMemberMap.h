@@ -15,7 +15,8 @@ namespace pmon::util::metrics
     template<>struct FrameMetricMember<PM_METRIC_CPU_BUSY>{static constexpr auto member=&FrameMetrics::msCPUBusy;};
     template<>struct FrameMetricMember<PM_METRIC_CPU_WAIT>{static constexpr auto member=&FrameMetrics::msCPUWait;};
     template<>struct FrameMetricMember<PM_METRIC_DISPLAYED_FPS> {static constexpr auto member = &FrameMetrics::msBetweenDisplayChange;
-        static constexpr auto reciprocationFactor = 1000.;};
+        static constexpr auto reciprocationFactor = 1000.;
+        static constexpr bool zeroIsMissing = true;};
     template<>struct FrameMetricMember<PM_METRIC_PRESENTED_FPS>{static constexpr auto member=&FrameMetrics::msBetweenPresents;
         static constexpr auto reciprocationFactor = 1000.;}; 
     template<>struct FrameMetricMember<PM_METRIC_GPU_LATENCY>{static constexpr auto member=&FrameMetrics::msGPULatency;};
@@ -23,13 +24,15 @@ namespace pmon::util::metrics
     template<>struct FrameMetricMember<PM_METRIC_GPU_BUSY>{static constexpr auto member=&FrameMetrics::msGPUBusy;};
     template<>struct FrameMetricMember<PM_METRIC_GPU_WAIT>{static constexpr auto member=&FrameMetrics::msGPUWait;};
     template<>struct FrameMetricMember<PM_METRIC_DROPPED_FRAMES>{static constexpr auto member=&FrameMetrics::isDroppedFrame;};
-    template<>struct FrameMetricMember<PM_METRIC_DISPLAYED_TIME>{static constexpr auto member=&FrameMetrics::msDisplayedTime;};
+    template<>struct FrameMetricMember<PM_METRIC_DISPLAYED_TIME>{static constexpr auto member=&FrameMetrics::msDisplayedTime;
+        static constexpr bool zeroIsMissing = true;};
     template<>struct FrameMetricMember<PM_METRIC_SYNC_INTERVAL>{static constexpr auto member=&FrameMetrics::syncInterval;};
     template<>struct FrameMetricMember<PM_METRIC_PRESENT_FLAGS>{static constexpr auto member=&FrameMetrics::presentFlags;};
     template<>struct FrameMetricMember<PM_METRIC_PRESENT_MODE>{static constexpr auto member=&FrameMetrics::presentMode;};
     template<>struct FrameMetricMember<PM_METRIC_PRESENT_RUNTIME>{static constexpr auto member=&FrameMetrics::runtime;};
     template<>struct FrameMetricMember<PM_METRIC_ALLOWS_TEARING>{static constexpr auto member=&FrameMetrics::allowsTearing;};
-    template<>struct FrameMetricMember<PM_METRIC_DISPLAY_LATENCY>{static constexpr auto member=&FrameMetrics::msDisplayLatency;};
+    template<>struct FrameMetricMember<PM_METRIC_DISPLAY_LATENCY>{static constexpr auto member=&FrameMetrics::msDisplayLatency;
+        static constexpr bool zeroIsMissing = true;};
     template<>struct FrameMetricMember<PM_METRIC_ANIMATION_ERROR>{static constexpr auto member=&FrameMetrics::msAnimationError;
         static constexpr bool needsDynamicAbs = true;};
     template<>struct FrameMetricMember<PM_METRIC_CLICK_TO_PHOTON_LATENCY>{static constexpr auto member=&FrameMetrics::msClickToPhotonLatency;};
@@ -43,12 +46,15 @@ namespace pmon::util::metrics
     template<>struct FrameMetricMember<PM_METRIC_PRESENT_START_QPC>{static constexpr auto member=&FrameMetrics::presentStartQpc;};
     template<>struct FrameMetricMember<PM_METRIC_BETWEEN_PRESENTS>{static constexpr auto member=&FrameMetrics::msBetweenPresents;};
     template<>struct FrameMetricMember<PM_METRIC_IN_PRESENT_API>{static constexpr auto member=&FrameMetrics::msInPresentApi;};
-    template<>struct FrameMetricMember<PM_METRIC_BETWEEN_DISPLAY_CHANGE>{static constexpr auto member=&FrameMetrics::msBetweenDisplayChange;};
-    template<>struct FrameMetricMember<PM_METRIC_UNTIL_DISPLAYED>{static constexpr auto member=&FrameMetrics::msUntilDisplayed;};
+    template<>struct FrameMetricMember<PM_METRIC_BETWEEN_DISPLAY_CHANGE>{static constexpr auto member=&FrameMetrics::msBetweenDisplayChange;
+        static constexpr bool zeroIsMissing = true;};
+    template<>struct FrameMetricMember<PM_METRIC_UNTIL_DISPLAYED>{static constexpr auto member=&FrameMetrics::msUntilDisplayed;
+        static constexpr bool zeroIsMissing = true;};
     template<>struct FrameMetricMember<PM_METRIC_RENDER_PRESENT_LATENCY>{static constexpr auto member=&FrameMetrics::msUntilRenderComplete;};
     template<>struct FrameMetricMember<PM_METRIC_BETWEEN_SIMULATION_START>{static constexpr auto member=&FrameMetrics::msBetweenSimStarts;};
     template<>struct FrameMetricMember<PM_METRIC_PC_LATENCY>{static constexpr auto member=&FrameMetrics::msPcLatency;};
-    template<>struct FrameMetricMember<PM_METRIC_DISPLAYED_FRAME_TIME>{static constexpr auto member=&FrameMetrics::msBetweenDisplayChange;};
+    template<>struct FrameMetricMember<PM_METRIC_DISPLAYED_FRAME_TIME>{static constexpr auto member=&FrameMetrics::msBetweenDisplayChange;
+        static constexpr bool zeroIsMissing = true;};
     template<>struct FrameMetricMember<PM_METRIC_BETWEEN_APP_START>{static constexpr auto member=&FrameMetrics::msCPUTime;};
     template<>struct FrameMetricMember<PM_METRIC_PRESENTED_FRAME_TIME>{static constexpr auto member=&FrameMetrics::msBetweenPresents;};
     template<>struct FrameMetricMember<PM_METRIC_FLIP_DELAY>{static constexpr auto member=&FrameMetrics::msFlipDelay;};
@@ -64,6 +70,10 @@ namespace pmon::util::metrics
 
     template<PM_METRIC MetricId>
     inline constexpr bool HasDynamicAbsRequirement = requires{ FrameMetricMember<MetricId>::needsDynamicAbs; };
+
+    // display metrics are zero for frames that were not displayed
+    template<PM_METRIC MetricId>
+    inline constexpr bool IsZeroMissing = requires{ FrameMetricMember<MetricId>::zeroIsMissing; };
 
     template<PM_METRIC MetricId>
     constexpr std::optional<double> GetReciprocationFactor()
